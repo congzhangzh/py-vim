@@ -11,13 +11,13 @@ name: release
 #             Linux x86_64 and aarch64, macOS arm64, Windows x86_64 and ARM64
 #   bundle×5  release/bundle.py: that target's standalone Python 3.14 and py-vim in
 #             one archive, unpacked elsewhere and smoke-tested with nothing else on PATH
-#   draft     a GitHub draft release with every file, notes from the commits since the last
+#   publish   the GitHub release, public at once with the wheel and the sdist (quick mode);
+#             each bundle job then adds its own archive when it has passed (no waiting on macOS)
 #   pypi      the wheel and the sdist to PyPI (Trusted Publishing, environment pypi)
 #
 # PyPI's trusted publisher is registered with exactly: project py-vim, owner congzhangzh,
 # repo py-vim, workflow .github/workflows/release.yml, environment pypi. Never rename this
 # file or the environment, or PyPI refuses the upload.
-#   release   the draft published
 #
 # Adapted from py-htop's release.yml @ 133933a. Five targets (macOS Intel only if it costs nothing).
 on:
@@ -111,7 +111,7 @@ jobs:
   smoke:
     needs: build
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-15, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
@@ -140,9 +140,9 @@ jobs:
           PYTHONWARNDEFAULTENCODING: "1"
 
   bundle:
-    needs: build
+    needs: [build, publish]
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-15, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
@@ -187,17 +187,29 @@ jobs:
         with:
           name: bundle-${{ matrix.os }}
           path: bundles/*
+      - name: Add it to the release as soon as it passed (no waiting on the other systems)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          cd bundles
+          for f in py-vim-*; do sha256sum -- "$f" > "$f.sha256"; done
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" -- py-vim-*
 
-  draft:
-    needs: [build, smoke, bundle]
+  # Quick mode (Boss Cong, 2026-12-13: "release quick ... not block by ci resource"): the release is
+  # public as soon as the wheel is built and Linux CI passed; each system's archive is added by its own
+  # bundle job when it has passed its smoke test, so a queued macOS runner delays only the macOS archive.
+  publish:
+    needs: build
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: dist
           path: dist
-          merge-multiple: true   # the wheel, the sdist and the five bundles
-      - name: A draft with every file
+      - name: The release, public now, with the wheel and the sdist
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.build.outputs.tag }}
@@ -205,7 +217,7 @@ jobs:
           SHA: ${{ needs.build.outputs.sha }}
           NEWS: ${{ needs.build.outputs.news }}
         run: |
-          cd dist && sha256sum -- * > SHA256SUMS
+          cd dist && sha256sum -- * > SHA256SUMS   # the wheel and the sdist
           {
             echo "py-vim \`$VERSION\` from \`main\` @ \`${SHA:0:12}\`."
             echo
@@ -215,37 +227,21 @@ jobs:
             echo
             echo "**Ready to use, nothing to install:** each archive holds its own Python 3.14 and py-vim. Unpack it anywhere and run \`bin/py-vim\` or \`bin/pvim\` (\`py-vim.exe\` or \`pvim.exe\` on Windows)."
             echo
-            echo "| System | Download |"
-            echo "|---|---|"
-            for b in py-vim-*.tar.gz py-vim-*.zip; do
-              [ -e "$b" ] || continue
-              case $b in
-                *linux-x86_64*) os="Linux x86_64" ;;
-                *linux-aarch64*) os="Linux aarch64" ;;
-                *macos-arm64*) os="macOS Apple Silicon" ;;
-                *macos-x86_64*) os="macOS Intel" ;;
-                *windows-x86_64*) os="Windows x86_64" ;;
-                *windows-arm64*) os="Windows ARM64" ;;
-                *) continue ;;   # the sdist is py-vim-<V>.tar.gz
-              esac
-              echo "| $os | [\`$b\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$b) |"
-            done
+            echo "Each system's archive appears below once it has passed its own smoke test on that system (Linux x86_64 / aarch64, macOS Apple Silicon, Windows x86_64 / ARM64), each with its \`.sha256\`."
             echo
             echo "On macOS, a browser download is quarantined: \`xattr -dr com.apple.quarantine py-vim-*\` before the first start."
             echo
             echo "Published once, never replaced."
           } > ../notes.md
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2> /dev/null | grep -qx true; then
-            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
-          fi
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 && { echo "already published"; exit 0; }
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "py-vim $VERSION" --notes-file ../notes.md ./*
 
   pypi:
     # OFF until the PyPI name is ours (Boss Cong, 2026-12-13: "I will call for name lately").
-    # To turn it on: drop this `if`, and put pypi back into the release job's needs.
+    # To turn it on: drop this `if`.
     if: false
-    needs: [build, draft]
+    needs: [build, publish]
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -260,12 +256,3 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true
-
-  release:
-    needs: [build, draft]
-    runs-on: ubuntu-latest
-    steps:
-      - env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.build.outputs.tag }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
