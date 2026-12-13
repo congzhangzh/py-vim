@@ -304,6 +304,8 @@ def _window(app: "App", win, x: int, y: int, w: int, h: int, current: bool) -> N
     _scroll_to_cursor(win, lines, th_rows, tw, ts, wrap, end_of_tab)
     app.layout["windows"].append((x, ty, w, th_rows, gut, win))
     signs = app.signs(b)
+    hl = app.highlighter(b)
+    colours = hl.spans(win.top, min(n - 1, win.top + th_rows)) if hl is not None else {}
     sel = _selection(ed, mode, ts) if current else None
     g = grapheme_mode()
     text, nontext, visual = th["text"], th["nontext"], th["visual"]
@@ -321,6 +323,7 @@ def _window(app: "App", win, x: int, y: int, w: int, h: int, current: bool) -> N
             continue
         line = lines[ln]
         shown, widths, starts, total, special = cells(line, ts, g)
+        spans = colours.get(ln, ())
         row_starts = wrap_rows(widths, tw) if wrap else [0]
         kind = signs.get(ln)
         for r, first in enumerate(row_starts):
@@ -343,6 +346,7 @@ def _window(app: "App", win, x: int, y: int, w: int, h: int, current: bool) -> N
             cx = 0 if wrap else -win.leftcol
             if not wrap:
                 vc = 0
+            k = 0
             for i in range(first, last):
                 wd = widths[i]
                 if cx + wd > tw:
@@ -350,6 +354,12 @@ def _window(app: "App", win, x: int, y: int, w: int, h: int, current: bool) -> N
                 if cx >= 0:
                     sh = shown[i]
                     st = nontext if i in special else text
+                    if spans:                           # the syntax colour of this character
+                        cp = starts[i]
+                        while k < len(spans) and spans[k][1] <= cp:
+                            k += 1
+                        if k < len(spans) and spans[k][0] <= cp and st is text:
+                            st = th[spans[k][2]]
                     if sel is not None and sel(ln, starts[i], vc):
                         st = visual
                     s.put(x + gut + cx, yy, sh, st)

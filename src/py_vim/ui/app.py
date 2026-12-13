@@ -37,7 +37,8 @@ class State:
     show_menu: bool = True       # the menu bar (View -> Menu bar, batch 2)
     show_motto: bool = True      # the motto in the bottom bar's blank space
     overlay: str | None = None   # "overview" "about" ("whats_new" in batch 3), None: the editor
-    debug: bool = False          # the debug overlay (batch 3)
+    debug: bool = False          # the debug overlay (F12, --debug)
+    syntax: bool = True          # syntax colours (Options menu)
     menu: str | None = None      # the open drop-down: file edit search view options help context
     menu_sel: int = 0            # its highlighted entry
     menu_at: tuple[int, int] = (0, 0)   # where the right-click menu opened
@@ -84,6 +85,8 @@ class App:
         self._dirty = True
         self._signs: tuple[object, int, dict[int, str]] | None = None
         self._t0 = time.perf_counter()
+        self._hl: dict[int, tuple] = {}         # id(buffer) -> (buffer, path, Highlighter | None)
+        self._syntax_due = False
         self._click = (0.0, -1, -1, 0)           # the last press: time, x, y, how many in a row
         self._drag: tuple | None = None          # ("text", win) or ("thumb", win, grab row)
 
@@ -418,6 +421,27 @@ class App:
                 self.renderer.invalidate()
             self._dirty = True
 
+    # -- syntax colours (ui/syntax.py) -----------------------------------------------------
+    def highlighter(self, buffer):
+        """The buffer's highlighter, or None (colours off, no lexer, or the first frame: that
+        one is drawn plain so it is never late; the colours follow at once)."""
+        if not self.state.syntax:
+            return None
+        if self.timings.frames == 0:
+            self._syntax_due = True
+            return None
+        path = getattr(buffer, "path", None)
+        ent = self._hl.get(id(buffer))
+        if ent is not None and ent[0] is buffer and ent[1] == path:
+            return ent[2]
+        if ent is not None and ent[2] is not None:
+            ent[2].close()
+        from py_vim.ui import syntax
+        lx = syntax.lexer_for(path, buffer.lines[0] if buffer.lines else "")
+        hl = syntax.Highlighter(buffer, lx) if lx is not None else None
+        self._hl[id(buffer)] = (buffer, path, hl)
+        return hl
+
     # -- io's change marks, cached per change ---------------------------------------------
     def signs(self, buffer) -> dict[int, str]:
         tick = getattr(buffer, "changedtick", 0)
@@ -456,6 +480,9 @@ class App:
         if self.timings.frames == 0:
             self.timings.first_frame_ms = (time.perf_counter() - self._t0) * 1000
         self.timings.frames += 1
+        if self._syntax_due:                     # the first frame went out plain: colour it now
+            self._syntax_due = False
+            self._dirty = True
 
     def step(self, timeout: float = 0.0) -> bool:
         """Wait at most `timeout` for input, handle it, draw if anything changed. Returns whether
