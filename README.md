@@ -59,11 +59,13 @@ Tips:
   the status, syntax colours, splits and tabs you click and drag, the mouse everywhere, F1 for the keys,
   F12 for what a frame costs. English, 中文, 日本語, Français.
 - **Files as they are:** their own encoding (UTF-8, GBK, UTF-16/32, Latin-1) and line endings, saved
-  byte for byte and atomically; a save that would lose characters is refused. Unsaved work is kept in a
-  swap file and offered back after a crash.
-- **With agents:** when an agent changes a file you have open, py-vim follows it (with your unsaved
-  changes, it asks first); the change gutter shows what changed since git's HEAD; `--ipc` +
-  `py-vim-ctl` let an agent read the screen and the state and send keys.
+  byte for byte and atomically; a save that would lose characters is refused.
+- **With agents:** `--ipc` + `py-vim-ctl` let an agent read the screen and the state and send keys;
+  `py-vim f.py:42:5` opens where an agent points.
+
+Coming next: the editor reloads a file an agent changes (and asks first when you have unsaved changes),
+a gutter of what changed since git's HEAD, and recovery of unsaved work after a crash. The parts are
+built and tested; the live screen does not use them yet.
 
 Tested on real machines (Linux x64 and arm64, Windows x64) before each release, and on all five
 targets by CI. What differs from Vim on purpose is in [docs/differences.md](docs/differences.md).
