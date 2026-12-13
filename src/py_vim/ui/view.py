@@ -62,7 +62,10 @@ def opt(editor, name: str, default):
         return default
     v = getattr(o, name, None) if not isinstance(o, dict) else o.get(name)
     if v is None and not isinstance(o, dict) and hasattr(o, "get"):
-        v = o.get(name)
+        try:
+            v = o.get(name)
+        except (AttributeError, KeyError):       # an option the engine lacks draws as default
+            v = None
     return default if v is None else v
 
 
@@ -434,7 +437,7 @@ def _window(app: "App", win, x: int, y: int, w: int, h: int, current: bool) -> N
                 if kind:
                     s.put(x, yy, "▁" if kind == "delete" else "▌", th["sign_" + kind])
                 if nw:
-                    if rnu and ln != cur.line:
+                    if rnu and (ln != cur.line or not number):   # Vim: 0 on the cursor line
                         num = abs(ln - cur.line)
                     else:
                         num = ln + 1

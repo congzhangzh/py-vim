@@ -29,6 +29,7 @@ _DEFS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "nrformats": ("bin,octal,hex", ("nf",)),
     "number": (False, ("nu",)),
     "relativenumber": (False, ("rnu",)),
+    "numberwidth": (4, ("nuw",)),          # Vim's default; the UI's gutter reads it
     "report": (2, ()),
     "ruler": (False, ("ru",)),
     "scrolloff": (0, ("so",)),
