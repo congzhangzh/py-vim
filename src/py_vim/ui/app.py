@@ -27,7 +27,8 @@ from py_vim.term.screen import Screen
 from py_vim.ui import i18n
 from py_vim.ui.theme import Theme
 
-DOUBLE_CLICK = 0.4      # seconds between clicks that make a double or triple click (batch 2)
+DOUBLE_CLICK = 0.4      # seconds between clicks that make a double or triple click
+_HOT = {"F": "file", "E": "edit", "S": "search", "V": "view", "O": "options", "H": "help"}  # Alt+letter
 
 
 @dataclass(slots=True)
@@ -35,8 +36,11 @@ class State:
     quit: bool = False
     show_menu: bool = True       # the menu bar (View -> Menu bar, batch 2)
     show_motto: bool = True      # the motto in the bottom bar's blank space
-    overlay: str | None = None   # "overview" "about" "whats_new" (batch 2-3), None: the editor
+    overlay: str | None = None   # "overview" "about" ("whats_new" in batch 3), None: the editor
     debug: bool = False          # the debug overlay (batch 3)
+    menu: str | None = None      # the open drop-down: file edit search view options help context
+    menu_sel: int = 0            # its highlighted entry
+    menu_at: tuple[int, int] = (0, 0)   # where the right-click menu opened
 
 
 @dataclass(slots=True)
@@ -80,6 +84,8 @@ class App:
         self._dirty = True
         self._signs: tuple[object, int, dict[int, str]] | None = None
         self._t0 = time.perf_counter()
+        self._click = (0.0, -1, -1, 0)           # the last press: time, x, y, how many in a row
+        self._drag: tuple | None = None          # ("text", win) or ("thumb", win, grab row)
 
     # -- input ---------------------------------------------------------------------------
     def handle(self, ev) -> None:
@@ -97,11 +103,18 @@ class App:
         self._requests()
 
     def _key(self, k: Key) -> None:
-        from py_vim.ui import keys
+        from py_vim.ui import keys, menus
         self.timings.key()
-        if self.state.overlay is not None:       # any key closes an overlay (batch 2: its own keys)
-            self.state.overlay = None
+        st = self.state
+        if st.overlay is not None:
+            # the overview closes with its keys only (a stray key must not lose it); About with any
+            if st.overlay != "overview" or k.key in ("esc", "f1", "q", "enter", "space"):
+                st.overlay = None
             return
+        if st.menu is not None:
+            return self._menu_key(k)
+        if k.alt and not k.ctrl and len(k.key) == 1 and k.key.upper() in _HOT:
+            return self.open_menu(_HOT[k.key.upper()])
         act = keys.ui_action(k, getattr(self.editor, "mode", "normal"))
         if act:
             return self.act(act)
@@ -112,16 +125,23 @@ class App:
     def feed_keys(self, notation: str) -> None:
         """Keys in Vim notation, through the same path as typed ones (the IPC's `keys`)."""
         from py_vim.keys.notation import parse
+        from py_vim.ui.keys import key_of
         self._dirty = True
         toks = parse(notation)
-        self.timings.key(len(toks))
         ui = {f"<F{n}>": a for n, a in ((1, "help.overview"), (2, "file.save"), (3, "file.open"),
                                         (7, "search.find"), (10, "menu.open"))}
         batch: list[str] = []
         for tok in toks:
+            if self.state.overlay is not None or self.state.menu is not None or (
+                    tok.startswith("<M-") and len(tok) == 5 and tok[3].upper() in _HOT):
+                if batch:                                  # a menu or the overview has the keys
+                    self.editor.feed(batch)
+                    batch = []
+                self._key(key_of(tok))
+                self._requests()
+                continue
+            self.timings.key()
             act = ui.get(tok)
-            if tok == "\x1a" and getattr(self.editor, "mode", "normal") != "simple":
-                act = "app.suspend"
             if act:
                 if batch:
                     self.editor.feed(batch)
@@ -133,30 +153,231 @@ class App:
             self.editor.feed(batch)
         self._requests()
 
+    # -- the mouse -------------------------------------------------------------------------
     def _mouse(self, m: Mouse) -> None:
-        """Batch 1: a click on a bar's button or status, the wheel. The rest is batch 2."""
+        st, lay = self.state, self.layout
+        if st.overlay is not None:
+            if m.kind == "press":
+                st.overlay = None
+            return
+        if st.menu is not None:
+            return self._menu_mouse(m)
         if m.kind in ("wheel_up", "wheel_down"):
-            for (x, y, w, h, gut, win) in self.layout.get("windows", []):
+            for (x, y, w, h, gut, win) in lay.get("windows", []):
                 if x <= m.x < x + w and y <= m.y < y + h:
-                    n = len(win.buffer.lines)
-                    step = 3 if m.kind == "wheel_down" else -3
-                    win.top = max(0, min(win.top + step, n - 1))
-                    c = win.cursor                         # the cursor stays on the page (Vim's way)
-                    line = min(max(c.line, win.top), win.top + max(h - 1, 0), n - 1)
-                    if line != c.line:
-                        win.cursor = type(c)(line, 0)
+                    self.scroll(win, win.top + (3 if m.kind == "wheel_down" else -3), h)
             return
-        if m.kind != "press" or m.button != 0:
+        if m.kind == "release":
+            self._drag = None
             return
-        for x0, x1, y, target in self.layout.get("buttons", []) + self.layout.get("status", []):
+        if m.kind == "move":
+            return self._drag_to(m)
+        if m.kind != "press":
+            return
+        if m.button == 2:                                   # the right-click menu
+            if m.y in lay.get("rowmap", {}):
+                st.menu, st.menu_at = "context", (m.x, m.y)
+                from py_vim.ui import menus
+                st.menu_sel = menus.first(menus.items(self, "context"))
+            return
+        if m.button != 0:
+            return
+        if self.state.show_menu and m.y == 0:
+            for x0, x1, name in lay.get("menus", []):
+                if x0 <= m.x < x1:
+                    self._drag = ("menu",)                 # release over an item runs it
+                    return self.open_menu(name)
+            return
+        for x0, x1, y, target in lay.get("buttons", []) + lay.get("status", []):
             if y == m.y and x0 <= m.x < x1:
                 return self.run_target(target)
+        for sx, sy, h, pos, size, win in lay.get("scrollbars", []):
+            if m.x == sx and sy <= m.y < sy + h:
+                return self._scrollbar_press(m.y - sy, h, pos, size, win)
+        hit = self.pos_at(m.x, m.y)
+        if hit is None:
+            return
+        win, p = hit
+        t0, x0, y0, n = self._click
+        now = time.monotonic()
+        n = n % 3 + 1 if now - t0 < DOUBLE_CLICK and abs(m.x - x0) <= 1 and m.y == y0 else 1
+        self._click = (now, m.x, m.y, n)
+        self._drag = ("text", win)
+        self.act(("mouse.click", "mouse.select_word", "mouse.select_line")[n - 1], pos=p)
+
+    def pos_at(self, x: int, y: int, clamp_win=None):
+        """(window, Pos) under a cell of the text (the gutter: the line's start; below the last
+        line: the last line's end), or None. clamp_win: a drag holds to its window's rows."""
+        from py_vim.ui.view import cells, opt
+        rowmap = self.layout.get("rowmap", {})
+        if clamp_win is not None:
+            ys = [yy for yy, e in rowmap.items() if e[0] is clamp_win]
+            if not ys:
+                return None
+            y = min(max(y, min(ys)), max(ys))
+        e = rowmap.get(y)
+        if e is None:
+            return None
+        win, ln, first, last, tx, leftcol = e
+        lines = win.buffer.lines
+        P = type(win.cursor)
+        if ln is None:
+            ln = len(lines) - 1
+            return win, P(ln, len(lines[ln]))
+        if x < tx:
+            return win, P(ln, 0)
+        from py_vim.term.text import grapheme_mode
+        line = lines[ln]
+        _, widths, starts, _, _ = cells(line, int(opt(self.editor, "tabstop", 8)) or 8, grapheme_mode())
+        target = x - tx + leftcol                            # cells into this row (nowrap: the line)
+        acc, i = 0, first
+        while i < last:
+            if acc + widths[i] > target:
+                return win, P(ln, starts[i])
+            acc += widths[i]
+            i += 1
+        if last < len(starts):                               # past a wrapped row's end: its last cell
+            return win, P(ln, starts[max(last - 1, first)])
+        return win, P(ln, len(line))
+
+    def _drag_to(self, m: Mouse) -> None:
+        d = self._drag
+        if d is None or m.button != 0:
+            return
+        if d[0] == "text":
+            hit = self.pos_at(m.x, m.y, clamp_win=d[1])
+            if hit is not None:
+                self.act("mouse.drag", pos=hit[1])
+        elif d[0] == "thumb":
+            _, win, grab = d
+            for sx, sy, h, pos, size, w in self.layout.get("scrollbars", []):
+                if w is win:
+                    track = h - 2
+                    span = max(len(win.buffer.lines) - h, 0)
+                    if track > size and span:
+                        new = min(max(m.y - sy - 1 - grab, 0), track - size)
+                        self.scroll(win, round(new * span / (track - size)), h)
+
+    def _scrollbar_press(self, row: int, h: int, pos: int, size: int, win) -> None:
+        if h < 3:
+            return
+        if row == 0:
+            self.scroll(win, win.top - 1, h)
+        elif row == h - 1:
+            self.scroll(win, win.top + 1, h)
+        elif row - 1 < pos:
+            self.scroll(win, win.top - h, h)                # page up
+        elif row - 1 >= pos + size:
+            self.scroll(win, win.top + h, h)                # page down
+        else:
+            self._drag = ("thumb", win, row - 1 - pos)
+
+    def scroll(self, win, top: int, h: int) -> None:
+        """Move the view; the cursor stays on the page (Vim's way with the wheel)."""
+        n = len(win.buffer.lines)
+        win.top = max(0, min(top, n - 1))
+        c = win.cursor
+        line = min(max(c.line, win.top), win.top + max(h - 1, 0), n - 1)
+        if line != c.line:
+            win.cursor = type(c)(line, 0)
+
+    # -- the menus ---------------------------------------------------------------------------
+    def open_menu(self, name: str | None) -> None:
+        from py_vim.ui import menus
+        st = self.state
+        if name is None or name == st.menu:
+            st.menu = None
+            return
+        st.menu = name
+        st.menu_sel = menus.first(menus.items(self, name))
+
+    def _menu_key(self, k: Key) -> None:
+        from py_vim.ui import menus
+        st = self.state
+        entries = menus.items(self, st.menu)
+        if k.key in ("esc", "f10") or (k.key == "c" and k.ctrl):
+            st.menu = None
+        elif k.alt and len(k.key) == 1 and k.key.upper() in _HOT:
+            self.open_menu(_HOT[k.key.upper()])
+        elif k.key in ("left", "right") and st.menu != "context":
+            order = menus.ORDER
+            i = order.index(st.menu) + (1 if k.key == "right" else -1)
+            self.open_menu(order[i % len(order)])
+        elif k.key in ("up", "down"):
+            step = 1 if k.key == "down" else -1
+            st.menu_sel = menus.first(entries, st.menu_sel + step, step)
+        elif k.key == "home":
+            st.menu_sel = menus.first(entries, 0, 1)
+        elif k.key == "end":
+            st.menu_sel = menus.first(entries, len(entries) - 1, -1)
+        elif k.key in ("enter", "space"):
+            self._menu_run(st.menu_sel)
+
+    def _menu_run(self, i: int) -> None:
+        from py_vim.ui import menus
+        entries = menus.items(self, self.state.menu)
+        self.state.menu = None
+        if 0 <= i < len(entries) and entries[i] is not None:
+            self.run_target(entries[i].target)
+
+    def _menu_mouse(self, m: Mouse) -> None:
+        st, lay = self.state, self.layout
+        dd = lay.get("dropdown")
+        inside = None
+        if dd is not None:
+            x, y, w, h, rows = dd
+            if x <= m.x < x + w:
+                inside = next((i for yy, i in rows if yy == m.y), None)
+        if m.kind == "move" and inside is not None:
+            st.menu_sel = inside                             # a held button runs over the items
+            return
+        if m.kind == "release" and inside is not None and self._drag == ("menu",):
+            self._drag = None
+            return self._menu_run(inside)                    # press on a title, release on an item
+        if m.kind != "press":
+            return
+        if inside is not None and m.button in (0, 2):
+            return self._menu_run(inside)
+        if st.show_menu and m.y == 0 and st.menu != "context":
+            for x0, x1, name in lay.get("menus", []):
+                if x0 <= m.x < x1:
+                    self._drag = ("menu",)
+                    return self.open_menu(name)
+        st.menu = None                                       # a click anywhere else closes it
 
     def run_target(self, target: str) -> None:
         if target.startswith("keys:"):
             self.feed_keys(target[5:])
+        elif target.startswith("ex:"):
+            self.ex(target[3:])
+        elif target.startswith("ui:theme:"):
+            self.theme = Theme(target[9:])
+            if self.renderer is not None and hasattr(self.renderer, "invalidate"):
+                self.renderer.invalidate()
+        elif target.startswith("ui:lang:"):
+            i18n.set_lang(target[8:])
         else:
             self.act(target)
+        self._dirty = True
+
+    def ex(self, line: str) -> None:
+        """An Ex line from a menu: py_vim.ex.execute (interfaces §4); its error is shown as Vim
+        shows it."""
+        try:
+            from py_vim.ex import execute
+        except ImportError:
+            fn = getattr(self.editor, "_ex", None)         # the stand-in's own
+            if fn is not None:
+                fn(line)
+            return
+        try:
+            execute(self.editor, line)
+        except Exception as e:                             # ExError: "E518: Unknown option: …"
+            msgs = getattr(self.editor, "messages", None)
+            if msgs is not None:
+                from py_vim.ui.fake import Message
+                msgs.append(Message(str(e), "error"))
+        self._requests()
 
     # -- actions -------------------------------------------------------------------------
     UI_ACTIONS = ("help.overview", "help.about", "menu.open", "app.suspend", "app.quit",
@@ -174,7 +395,7 @@ class App:
         elif name == "help.about":
             self.state.overlay = "about"
         elif name == "menu.open":
-            pass                                 # batch 2: the menus
+            self.open_menu(None if self.state.menu else "file")
         elif name == "view.menubar":
             self.state.show_menu = not self.state.show_menu
         else:

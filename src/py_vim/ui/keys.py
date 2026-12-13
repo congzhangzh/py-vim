@@ -4,8 +4,8 @@ interfaces §1), and the few keys the UI takes for itself first.
 A token is one character (control characters included: Ctrl+R is "\\x12", Esc "\\x1b", Enter
 "\\r") or, for a key with none, its canonical Vim name: "<Up>", "<S-Left>", "<C-Home>", "<F5>",
 "<M-x>". The UI's own keys (UI_KEYS) become named actions: F1 help, F2 save, F3 open, F7 find,
-F10 the menu; they work in every mode and Vim leaves them free. Ctrl+Z suspends in Vim's modes
-(Simple mode's Ctrl+Z is undo: the engine's).
+F10 the menu; they work in every mode and Vim leaves them free. Ctrl+Z is the engine's
+(interfaces v2 §7: in Vim's modes it posts app.suspend, in Simple mode it undoes).
 """
 from __future__ import annotations
 
@@ -47,6 +47,19 @@ def ui_action(k: Key, mode: str) -> str | None:
     """The named action the UI runs itself for this key, before the engine sees it."""
     if not (k.ctrl or k.alt or k.shift) and k.key in UI_KEYS:
         return UI_KEYS[k.key]
-    if k.ctrl and not k.alt and k.key == "z" and mode != "simple":
-        return "app.suspend"
     return None
+
+
+# a token back to a key, for the IPC's keys while a menu or the overview has the keys
+_TOKEN_KEYS = {"\x1b": Key("esc"), "\r": Key("enter"), " ": Key("space"), "\t": Key("tab"),
+               "<Up>": Key("up"), "<Down>": Key("down"), "<Left>": Key("left"), "<Right>": Key("right"),
+               "<Home>": Key("home"), "<End>": Key("end"),
+               **{f"<F{i}>": Key(f"f{i}") for i in range(1, 13)}}
+
+
+def key_of(tok: str) -> Key:
+    if tok in _TOKEN_KEYS:
+        return _TOKEN_KEYS[tok]
+    if tok.startswith("<M-") and len(tok) == 5:
+        return Key(tok[3], alt=True)
+    return Key(tok)

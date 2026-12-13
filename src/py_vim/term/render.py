@@ -96,7 +96,7 @@ def sgr(style: Style, caps: Caps) -> str:
 
 
 def _modes_on(caps: Caps, enable_2027: bool) -> str:
-    s = "\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h\x1b[?2004h"
+    s = "\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1002h\x1b[?1006h\x1b[?2004h"   # 1002: drags
     if caps.kitty_keyboard:
         s += "\x1b[>1u"        # push: disambiguate escape codes (real Ctrl/Alt keys)
     if enable_2027:
@@ -110,7 +110,7 @@ def _modes_off(caps: Caps, enable_2027: bool) -> str:
         s += "\x1b[?2027l"
     if caps.kitty_keyboard:
         s += "\x1b[<u"         # pop what we pushed
-    return s + "\x1b[?2004l\x1b[?1006l\x1b[?1000l\x1b[?25h\x1b[?1049l"
+    return s + "\x1b[?2004l\x1b[?1006l\x1b[?1002l\x1b[?1000l\x1b[?25h\x1b[?1049l"
 
 
 SHAPES = {"block": "\x1b[2 q", "underline": "\x1b[4 q", "bar": "\x1b[6 q"}
