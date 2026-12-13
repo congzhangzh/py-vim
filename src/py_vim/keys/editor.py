@@ -20,10 +20,12 @@ from py_vim.core.buffer import Buffer, Pos
 from py_vim.core.marks import Marks
 from py_vim.core.registers import Registers
 from py_vim.core.undo import UndoTree
+from py_vim.keys.actions import ActionsMixin
 from py_vim.keys.commands import CommandsMixin
 from py_vim.keys.insert import InsertMixin
 from py_vim.keys.normal import NormalMixin
 from py_vim.keys.options import Options
+from py_vim.keys.simple import SimpleMixin
 from py_vim.keys import notation
 
 
@@ -67,7 +69,7 @@ class Dot:
     reg: str | None = None
 
 
-class Editor(NormalMixin, CommandsMixin, InsertMixin):
+class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin):
     def __init__(self, buffer: Buffer | None = None, options: Options | None = None) -> None:
         buf = buffer if buffer is not None else Buffer([""])
         self.options = options or Options()
@@ -204,8 +206,56 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin):
     @property
     def visual(self) -> tuple[Pos, Pos] | None:
         if self.visual_mode is None:
+            if self.mode == "simple" and self.simple_selecting:
+                return (self.visual_start, self.cursor)
             return None
         return (self.visual_start, self.cursor)
+
+    # -- windows and tabs (Ctrl-W keys and :sp :vs :tabnew come in batch 3) --------------------------
+    def split(self, vertical: bool = False, buffer: Buffer | None = None) -> Window:
+        """A new window above (beside) the current one, on the same buffer or ``buffer``."""
+        cur = self.win
+        b = buffer or cur.buffer
+        self._add_buffer(b)
+        w = Window(b, cur.cursor if b is cur.buffer else Pos(0, 0), cur.top, cur.leftcol,
+                   cur.height, cur.width, cur.curswant)
+        i = self.tab.windows.index(cur)
+        self.tab.windows.insert(i, w)
+        self.win = w
+        return w
+
+    def tabnew(self, buffer: Buffer | None = None) -> Tab:
+        b = buffer or Buffer([""])
+        self._add_buffer(b)
+        w = Window(b)
+        t = Tab([w], w)
+        self.tabs.insert(self.tabs.index(self.tab) + 1, t)
+        self.tab = t
+        return t
+
+    def edit(self, buffer: Buffer) -> None:
+        """Show ``buffer`` in the current window."""
+        self._add_buffer(buffer)
+        self.win.buffer = buffer
+        self.win.cursor = Pos(0, 0)
+        self.win.top = 0
+
+    def _run_ex_or_msg(self, line: str) -> None:
+        try:
+            self._ex(line)
+        except Exception as e:   # noqa: BLE001 - shown, as a typed command's error is
+            self.msg(str(e), "error")
+
+    # -- for ex and the actions: line operations with Vim's rules -------------------------------
+    def join_lines(self, first: int, last: int, spaces: bool = True) -> None:
+        """``:j`` / ``J``: join lines first..last (0-based), with Vim's spaces unless ``spaces``
+        is False (``gJ``, ``:j!``). The cursor goes where ``J`` puts it."""
+        self._join(first, last, spaces)
+
+    def shift_lines(self, first: int, last: int, right: bool, times: int = 1) -> None:
+        """``:>`` / ``:<``: shift lines by 'shiftwidth' (empty lines stay empty)."""
+        from py_vim.keys.normal import Region
+        self._op_shift(Region("line", Pos(first, 0), Pos(last, 0)), right, times)
 
     # -- messages ---------------------------------------------------------------------------
     def msg(self, text: str, kind: str = "info") -> None:
@@ -293,3 +343,58 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin):
         k = yield
         self._cmd_keys.append(k)
         return k
+
+
+def open_editor(paths: list, *, simple: bool = False) -> Editor:
+    """The Editor for the files on the command line (docs/interfaces.v2.md §7). Each path is a
+    plain path or a ``(path, line, col)`` tuple from ``io.location.parse``; a file that does not
+    exist is a new empty buffer with that path, as Vim."""
+    import os
+    bufs: list[Buffer] = []
+    where: list[tuple[int | None, int | None]] = []
+    for item in paths or []:
+        if isinstance(item, (tuple, list)):
+            path, line, col = (list(item) + [None, None])[:3]
+        else:
+            path, line, col = item, None, None
+        bufs.append(_load(str(path)))
+        where.append((line, col))
+    ed = Editor(bufs[0] if bufs else Buffer([""]))
+    for b in bufs[1:]:
+        ed._add_buffer(b)
+    if where and where[0][0]:
+        line, col = where[0]
+        ln = max(0, min(int(line) - 1, len(ed.lines) - 1))
+        ed.cursor = Pos(ln, max(0, (int(col) - 1) if col else 0))
+        ed._clamp()
+    if simple:
+        ed.set_simple(True)
+    _ = os
+    return ed
+
+
+def _load(path: str) -> Buffer:
+    import os
+    if not os.path.exists(path):
+        return Buffer([""], path=path)
+    try:
+        from py_vim.io import files  # type: ignore[attr-defined]
+        b = files.load(path)
+        if b.path is None:
+            b.path = path
+        return b
+    except ImportError:
+        pass
+    with open(path, "rb") as f:
+        raw = f.read()
+    b = Buffer([""], path=path)
+    if raw.startswith(b"\xef\xbb\xbf"):
+        b.bom, raw = True, raw[3:]
+    text = raw.decode("utf-8", "replace")
+    if "\r\n" in text:
+        b.eol = "\r\n"
+        text = text.replace("\r\n", "\n")
+    if text.endswith("\n"):
+        text = text[:-1]
+    b.lines = text.split("\n") if text else [""]
+    return b

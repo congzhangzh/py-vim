@@ -1181,10 +1181,10 @@ class CommandsMixin:
         self._dot_ok = False
         raise self.error()
 
-    def _visual_put(self, region: Region, reg, count: int, keep: bool) -> None:
+    def _visual_put(self, region: Region, reg, count: int, keep: bool, text_reg=None) -> None:
         """``p`` in Visual: the area is replaced with the register (deleted into ``"``
         unless ``P``)."""
-        r = self.registers.get(reg or '"')
+        r = text_reg if text_reg is not None else self.registers.get(reg or '"')
         from py_vim.core.registers import Register
         saved = Register(r.text, r.type)
         if not saved.text and not saved.type:

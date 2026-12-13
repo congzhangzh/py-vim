@@ -53,6 +53,9 @@ class NormalMixin:
     # one command
     # =========================================================================================
     def _command(self):
+        if self.mode == "simple":
+            yield from self._simple_command()
+            return
         self._cmd_keys: list[str] = []
         self._pending = False
         self._dot_ok = True
