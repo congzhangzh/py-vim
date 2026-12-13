@@ -262,7 +262,7 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin)
         self.messages.append(Message(text, kind))
         del self.messages[:-200]
 
-    def error(self, text: str, code: str = "") -> EditorError:
+    def error(self, text: str = "", code: str = "") -> EditorError:   # no text: a bell, as Vim
         return EditorError(text, code)
 
     # -- keys in ----------------------------------------------------------------------------
