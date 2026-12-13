@@ -351,13 +351,15 @@ class App:
             self._drag = ("thumb", win, row - 1 - pos)
 
     def resize(self, wish) -> None:
-        """Ctrl-W + - < > = _ | (interfaces v3 §8): editor.resize_wish is (window, "height" |
-        "width", text rows | text cells), or None for = (all equal)."""
+        """Ctrl-W + - < > = _ | (interfaces v3 §8, the engine's shape): editor.resize_wish is
+        (window, ("height" | "width", text rows | text cells)), or (window, None) for = (all
+        equal)."""
         from py_vim.ui import layout as L
-        if not wish:
+        win, size = wish if wish else (None, None)
+        if not size:
             self.sizes.clear()
             return
-        win, dim, n = wish
+        dim, n = size
         tab = getattr(self.editor, "tab", None)
         tree = L.tree_of(tab) if tab is not None else win
         kind, key = ("col", "h") if dim.startswith("h") else ("row", "w")

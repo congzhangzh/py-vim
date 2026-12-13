@@ -465,12 +465,12 @@ class FakeEditor:
             self._ex("only")
         elif k in ("+", "-", "<", ">", "=", "_", "|"):
             w = self.win
-            if k == "=":
-                self.resize_wish = None
+            if k == "=":                                    # the engine's shape (keys/windows.py)
+                self.resize_wish = (w, None)
             elif k in "+-_":
-                self.resize_wish = (w, "height", 1000 if k == "_" else w.height + (1 if k == "+" else -1))
+                self.resize_wish = (w, ("height", 10 ** 6 if k == "_" else w.height + (1 if k == "+" else -1)))
             else:
-                self.resize_wish = (w, "width", 1000 if k == "|" else w.width + (1 if k == ">" else -1))
+                self.resize_wish = (w, ("width", 10 ** 6 if k == "|" else w.width + (1 if k == ">" else -1)))
             self.requests.append("win.resize")
 
     def _ex(self, cmd: str) -> None:
