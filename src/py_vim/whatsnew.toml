@@ -1,0 +1,16 @@
+# What's new, shown once per new version (docs/interfaces.v3.md §8). The RM writes it for each release:
+# one table per version, newest first; en required, zh/ja/fr optional. Plain words, from the user's side.
+
+["20261213.1"]
+en = [
+  "The first py-vim: Vim editing (motions, operators, text objects, Visual, registers, undo, ., macros, marks).",
+  "Simple mode: no modes, Ctrl+S save, Ctrl+Q quit, Ctrl+F find, Shift+arrows select.",
+  "The blue screen: menus (click, F10, Alt+letter), a clickable bottom bar, the mouse everywhere, F1 for the keys.",
+  "Files keep their encoding and line endings, saved byte for byte.",
+]
+zh = [
+  "第一个 py-vim：Vim 编辑（移动、操作符、文本对象、可视模式、寄存器、撤销、.、宏、标记）。",
+  "简单模式：没有模式，Ctrl+S 保存，Ctrl+Q 退出，Ctrl+F 查找，Shift+方向键选择。",
+  "蓝色界面：菜单（点击、F10、Alt+字母）、可点击的底栏、处处可用鼠标，F1 查看按键。",
+  "文件保留原来的编码和换行，逐字节保存。",
+]

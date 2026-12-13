@@ -41,6 +41,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+py_vim = ["*.toml"]          # whatsnew.toml
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
