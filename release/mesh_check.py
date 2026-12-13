@@ -8,11 +8,13 @@ Usage:
   release/mesh_check.py [py-vim command...]      this machine (default: py-vim from PATH)
       e.g. `python -m py_vim`, `.venv/bin/py-vim`, `bundle/bin/py-vim`; the py-vim-ctl beside
       it (or `-m py_vim.ctl`) runs the server (`py-vim-ctl headless`) and every check.
-  release/mesh_check.py --ssh USER@HOST [--ssh ...] [--ref HEAD]
-      each machine: this checkout's commit (`git archive` + scp + tar, SOURCE_COMMIT kept
-      beside it) unpacked in ~/tmp/py-vim-mesh/<sha> there, then this script run there by the
-      machine's own Python >= 3.14 with PYTHONPATH=src (py-vim has no dependencies: no install,
-      no network). The tree is removed after the run unless --keep.
+  release/mesh_check.py --ssh USER@HOST [--ssh ...] [--ref HEAD] [--keep]
+      each machine (Linux, macOS, Windows: any OpenSSH, any login shell): this checkout's
+      commit (`git archive`, scp'd to the home folder) unpacked in ~/tmp/py-vim-mesh/<sha> there
+      (SOURCE_COMMIT beside it), then this script run there by the machine's own Python >= 3.14
+      with PYTHONPATH=src (py-vim has no dependencies: no install, no network). The remote side
+      gets no shell syntax: `<python> -V` probes, then one Python script on ssh's stdin unpacks,
+      runs and cleans up. The tree is removed after the run unless --keep.
       Machines are given on the command line only: no address lives in the repo.
 
 Checks (each on a fresh file in a temp folder, removed at the end):
@@ -25,12 +27,14 @@ Checks (each on a fresh file in a temp folder, removed at the end):
   utf-16 bom    a UTF-16 LE file with a BOM is written back with it
   state         mode, cursor and the buffer's fields (encoding, eol, modified) read back
   q exits       `:q` ends it with 0, its channel gone
-Output: one JSON line of results (with --ssh: one per machine, then a summary line).
+Output: JSON lines of one shape, {"host", "ok", "os", "version", "commit", "seconds",
+"checks": {name: {"ok", "detail"}}}: host "local" here; with --ssh one line per machine (a
+machine that fails before its checks has one check named after the stage: python, copy,
+unpack, run), then host "all", whose checks are the machines.
 Exit 0 = every check passed (on every machine), 1 = not.
 """
 import json
 import os
-import shlex
 import shutil
 import subprocess
 import sys
@@ -248,14 +252,107 @@ def local(argv):
     finally:
         shutil.rmtree(work, ignore_errors=True)
     ok = bool(checks) and all(c["ok"] for c in checks.values())
-    print(json.dumps({"ok": ok, "os": sys.platform, "version": version, "pid": SERVER_PID,
-                      "seconds": round(time.monotonic() - T0, 1), "checks": checks},
-                     ensure_ascii=True))         # ASCII: the same bytes in any console code page
+    emit(record("local", ok, sys.platform, version, _commit(), time.monotonic() - T0, checks))
     return 0 if ok else 1
 
 
+# -- one shape for every line --------------------------------------------------------------------
+def record(host, ok, os_, version, commit, seconds, checks_):
+    """Every line this script prints, local, per machine or the summary, has these keys, so a
+    reader parses them all alike; `checks` maps a name to {"ok", "detail"} (in the summary a
+    machine's name to its result)."""
+    return {"host": host, "ok": bool(ok), "os": os_ or "", "version": version or "",
+            "commit": commit or "", "seconds": round(seconds, 1), "checks": checks_}
+
+
+def emit(rec):
+    print(json.dumps(rec, ensure_ascii=True), flush=True)   # ASCII: any console code page
+
+
+def _commit():
+    """The commit this tree is: SOURCE_COMMIT when shipped by --ssh, else git's HEAD."""
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        with open(os.path.join(here, "SOURCE_COMMIT"), encoding="utf-8") as f:
+            return f.read().strip()[:12]
+    except OSError:
+        pass
+    try:
+        r = subprocess.run(["git", "-C", here, "rev-parse", "--short=12", "HEAD"],
+                           capture_output=True, text=True, encoding="utf-8", timeout=10)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
 # -- over ssh: ship this commit to each machine and run the local check there ------------------
+# Any machine with OpenSSH: Linux and macOS (sh), Windows (PowerShell or cmd). The remote side is
+# never given shell syntax: plain commands (`<python> -V`, scp) and one Python script on ssh's
+# stdin (`<python> -`) that unpacks, runs, and cleans up. No shell quoting, no `&&`.
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5"]
+PYTHONS = (["python3.15"], ["python3.14"], ["python3"], ["python"], ["py", "-3"])
+
+REMOTE = """
+import json, os, shutil, subprocess, sys, tarfile
+SHA, NAME, KEEP = {sha!r}, {name!r}, {keep!r}
+home = os.path.expanduser("~")
+root = os.path.join(home, "tmp", "py-vim-mesh")
+d = os.path.join(root, SHA[:12])
+tar = os.path.join(home, NAME)
+try:
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    with tarfile.open(tar) as t:
+        t.extractall(d, filter="data")
+    os.remove(tar)
+    with open(os.path.join(d, "SOURCE_COMMIT"), "w", encoding="utf-8") as f:
+        f.write(SHA + "\\n")
+except Exception as e:
+    print("MESH-UNPACK " + json.dumps(type(e).__name__ + ": " + str(e)))
+    sys.exit(3)
+env = dict(os.environ, PYTHONPATH=os.path.join(d, "src"), PYTHONUTF8="1")
+try:
+    r = subprocess.run([sys.executable, os.path.join("release", "mesh_check.py"),
+                        sys.executable, "-m", "py_vim"], cwd=d, env=env, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace", timeout=900)
+    sys.stdout.write(r.stdout)
+    sys.stderr.write(r.stderr[-2000:])
+    code = r.returncode
+except subprocess.TimeoutExpired:
+    print("MESH-RUN " + json.dumps("no result in 900 s"))
+    code = 4
+finally:
+    if not KEEP:
+        shutil.rmtree(d, ignore_errors=True)
+        try:
+            os.rmdir(root)
+        except OSError:
+            pass
+sys.exit(code)
+"""
+
+
+def _run(cmd, timeout=600, stdin=None):
+    try:
+        return subprocess.run(cmd, input=stdin, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, "", f"timed out after {timeout} s")
+
+
+def find_python(host):
+    """The first Python >= 3.14 that really answers on host (a name can be a broken shim)."""
+    import re
+    tried = []
+    for cand in PYTHONS:
+        r = _run([*SSH, "-n", host, *cand, "-V"], timeout=60)
+        if r.returncode == 255:                    # ssh itself failed: the machine is not there
+            return None, r.stderr.strip()
+        m = re.search(r"Python (\d+)\.(\d+)", r.stdout + r.stderr)
+        if m and (int(m.group(1)), int(m.group(2))) >= (3, 14):
+            return cand, ""
+        tried.append(f"{' '.join(cand)}: {(r.stdout + r.stderr).strip()[:60]}")
+    return None, "no Python >= 3.14: " + "; ".join(tried)
 
 
 def remote(hosts, ref, keep=False):
@@ -264,58 +361,52 @@ def remote(hosts, ref, keep=False):
     sha = subprocess.run(["git", "-C", repo, "rev-parse", ref], capture_output=True, text=True,
                          encoding="utf-8", check=True).stdout.strip()
     work = tempfile.mkdtemp(prefix="pv-mesh-", dir=_tmp_root())
-    tar = os.path.join(work, f"py-vim-{sha[:12]}.tar")
+    name = f"py-vim-mesh-{sha[:12]}.tar"
+    tar = os.path.join(work, name)
     subprocess.run(["git", "-C", repo, "archive", "--format=tar", "-o", tar, sha], check=True)
-    results, ok_all = [], True
+    results = []
     try:
         for host in hosts:
-            d = f"tmp/py-vim-mesh/{sha[:12]}"
-            r = _on_host(host, tar, d, sha, keep)
-            print(json.dumps(r, ensure_ascii=True), flush=True)
+            r = _on_host(host, tar, name, sha, keep)
+            emit(r)
             results.append(r)
-            ok_all = ok_all and r.get("ok", False)
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    print(json.dumps({"ok": ok_all, "commit": sha[:12],
-                      "hosts": {r["host"]: r.get("ok", False) for r in results}},
-                     ensure_ascii=True))
+    ok_all = bool(results) and all(r["ok"] for r in results)
+    summary = {r["host"]: {"ok": r["ok"], "detail": f"{r['os']} {r['seconds']} s: " + ", ".join(
+        k for k, v in r["checks"].items() if not v["ok"]) if not r["ok"] else
+        f"{r['os']} {r['seconds']} s: {len(r['checks'])} checks"} for r in results}
+    emit(record("all", ok_all, "", "", sha[:12], time.monotonic() - T0, summary))
     return 0 if ok_all else 1
 
 
-def _on_host(host, tar, d, sha, keep=False):
-    def run(cmd, timeout=600):
-        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=timeout)
+def _on_host(host, tar, name, sha, keep=False):
     t0 = time.monotonic()
-    prep = (f"mkdir -p {d} && rm -rf {d}/src {d}/tests {d}/release && "
-            f"tar -xf {d}.tar -C {d} && echo {sha} > {d}/SOURCE_COMMIT && rm -f {d}.tar")
-    up = run([*SSH, "-n", host, f"mkdir -p {shlex.quote(os.path.dirname(d))}"], timeout=60)
-    if up.returncode == 0:
-        up = run(["scp", "-q", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", tar,
-                  f"{host}:{d}.tar"])
+
+    def fail(stage, detail):
+        return record(host, False, "", "", sha[:12], time.monotonic() - t0,
+                      {stage: {"ok": False, "detail": str(detail).strip()[-500:]}})
+    py, why = find_python(host)
+    if py is None:
+        return fail("python", why)
+    up = _run(["scp", "-q", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", tar,
+               f"{host}:{name}"])                 # scp's relative path: the user's home, any OS
     if up.returncode:
-        return {"host": host, "ok": False, "stage": "copy", "detail": up.stderr.strip()[:500]}
-    r = run([*SSH, "-n", host, prep])
-    if r.returncode:
-        return {"host": host, "ok": False, "stage": "unpack", "detail": r.stderr.strip()[:500]}
-    # py-vim has no dependencies: the machine's own Python >= 3.14 runs it from src/, no
-    # install and no network (a machine whose way to PyPI hangs still gets checked)
-    go = (f'cd {d} && for p in python3.15 python3.14 python3; do '
-          'command -v $p >/dev/null 2>&1 && $p -c "import sys; sys.exit(sys.version_info < (3, 14))" '
-          '&& break; p=""; done; [ -n "$p" ] || { echo "no Python >= 3.14" >&2; exit 3; }; '
-          'PYTHONPATH=src $p release/mesh_check.py $p -m py_vim')
-    r = run([*SSH, "-n", host, go])
-    if not keep:                                 # clean as we go: one tree per commit otherwise
-        run([*SSH, "-n", host, f"rm -rf {d}; rmdir tmp/py-vim-mesh 2>/dev/null; true"], timeout=60)
-    last = (r.stdout.strip().splitlines() or [""])[-1]
+        return fail("copy", up.stderr)
+    script = REMOTE.format(sha=sha, name=name, keep=keep)
+    r = _run([*SSH, host, *py, "-"], timeout=1000, stdin=script)
+    lines = [ln.strip() for ln in r.stdout.splitlines() if ln.strip()]
+    for ln in lines:
+        if ln.startswith("MESH-UNPACK "):
+            return fail("unpack", json.loads(ln[12:]))
+        if ln.startswith("MESH-RUN "):
+            return fail("run", json.loads(ln[9:]))
     try:
-        got = json.loads(last)
-    except ValueError:
-        return {"host": host, "ok": False, "stage": "run",
-                "detail": (r.stderr.strip() or last)[-500:]}
+        got = json.loads(lines[-1])
+    except (IndexError, ValueError):
+        return fail("run", r.stderr.strip() or (lines[-1] if lines else "no output"))
     got["host"] = host
-    got["commit"] = sha[:12]
-    got["wall"] = round(time.monotonic() - t0, 1)
+    got["seconds"] = round(time.monotonic() - t0, 1)   # the whole round: probe, copy, run
     return got
 
 
