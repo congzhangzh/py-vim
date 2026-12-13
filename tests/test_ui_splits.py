@@ -474,4 +474,5 @@ def test_help_menu_shows_the_newest_notes_in_a_checkout(monkeypatch):
     a = mk(size=(80, 24))
     a.act("help.whatsnew")                                         # but asked for: the newest
     r = frame(a)
-    assert a.state.overlay == "whatsnew" and any("20261213.1" in ln for ln in r)
+    newest = next(iter(whatsnew._notes()))                         # the file is newest first
+    assert a.state.overlay == "whatsnew" and any(newest in ln for ln in r)
