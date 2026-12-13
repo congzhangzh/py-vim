@@ -20,7 +20,9 @@ classifiers = [
     "Topic :: Text Editors",
 ]
 # Tiny on purpose: pure Python, or wheels for all five targets. Pygments joins with the colours.
-dependencies = []
+dependencies = [
+    "pygments>=2.21.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/congzhangzh/py-vim"

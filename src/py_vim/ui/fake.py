@@ -154,7 +154,7 @@ def _io_files():
     return files
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class Window:
     buffer: Buffer
     cursor: Pos = Pos(0, 0)
@@ -164,10 +164,58 @@ class Window:
     width: int = 80
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class Tab:
     windows: list[Window]
     win: Window
+    layout: object = None       # interfaces v3 §8: ("col"|"row", [children]) or a Window
+
+    def __post_init__(self) -> None:
+        if self.layout is None:
+            self.layout = self.windows[0] if len(self.windows) == 1 else ("col", list(self.windows))
+
+
+def _parent(node, w):
+    """(the node holding w, its index there), or (None, -1) when w is the root."""
+    if isinstance(node, tuple):
+        for i, c in enumerate(node[1]):
+            if c is w:
+                return node, i
+            found = _parent(c, w)
+            if found[0] is not None:
+                return found
+    return None, -1
+
+
+def _leaves(node) -> list:
+    return [w for c in node[1] for w in _leaves(c)] if isinstance(node, tuple) else [node]
+
+
+def tree_split(tab: Tab, w: Window, new: Window, kind: str) -> None:
+    """Vim's frames: a split in its parent's direction adds a sibling (above / left of w),
+    else w becomes a new node of that kind."""
+    par, i = _parent(tab.layout, w)
+    if par is not None and par[0] == kind:
+        par[1].insert(i, new)
+    elif par is not None:
+        par[1][i] = (kind, [new, w])
+    else:
+        tab.layout = (kind, [new, w])
+    tab.windows = _leaves(tab.layout)
+
+
+def tree_close(tab: Tab, w: Window) -> None:
+    par, i = _parent(tab.layout, w)
+    if par is None:
+        return
+    del par[1][i]
+    if len(par[1]) == 1:                       # a node of one: its child takes its place
+        gp, j = _parent(tab.layout, par)
+        if gp is None:
+            tab.layout = par[1][0]
+        else:
+            gp[1][j] = par[1][0]
+    tab.windows = _leaves(tab.layout)
 
 
 class Options(dict):
@@ -209,6 +257,8 @@ class FakeEditor:
         self.options = Options(DEFAULTS)
         self.registers = Registers()
         self.requests: list[str] = []
+        self.resize_wish = None                 # interfaces v3 §8, with the "win.resize" request
+        self._ctrl_w = False
         self.fake = True
 
     # -- helpers ---------------------------------------------------------------------------
@@ -250,6 +300,12 @@ class FakeEditor:
         move = {"<Left>": (0, -1), "<Right>": (0, 1), "<Up>": (-1, 0), "<Down>": (1, 0)}
         if k == "\x1a" and self.mode != "simple":
             return self.requests.append("app.suspend")      # interfaces v2 §7
+        if self._ctrl_w:                                    # Ctrl-W <key>: the windows
+            self._ctrl_w = False
+            return self._wincmd(k)
+        if k == "\x17" and self.mode not in ("insert", "simple", "replace"):
+            self._ctrl_w = True
+            return
         if self.mode in ("insert", "simple", "replace"):
             if k in move:
                 dy, dx = move[k]
@@ -356,8 +412,95 @@ class FakeEditor:
             self.cmdline = line + k
             self.cmdline_cursor = len(self.cmdline)
 
+    # -- windows and tabs (the engine's model, interfaces v3 §8) ------------------------------
+    def focus(self, win: Window) -> None:
+        for tab in self.tabs:
+            if win in tab.windows:
+                self.tab, tab.win, self.win = tab, win, win
+                return
+
+    def split(self, vertical: bool = False) -> Window:
+        cur = self.win
+        w = Window(cur.buffer, cur.cursor, cur.top, cur.leftcol)
+        tree_split(self.tab, cur, w, "row" if vertical else "col")
+        self.focus(w)
+        return w
+
+    def close(self) -> bool:
+        """Close the current window (the tab when it is its last); False when it is the last."""
+        tab = self.tab
+        if len(tab.windows) > 1:
+            i = tab.windows.index(self.win)
+            tree_close(tab, self.win)
+            self.focus(tab.windows[max(i - 1, 0)])
+            return True
+        if len(self.tabs) > 1:
+            i = self.tabs.index(tab)
+            self.tabs.remove(tab)
+            t2 = self.tabs[max(i - 1, 0)]
+            self.focus(t2.win)
+            return True
+        return False
+
+    def tabnew(self) -> None:
+        w = Window(Buffer())
+        t2 = Tab([w], w)
+        self.tabs.insert(self.tabs.index(self.tab) + 1, t2)
+        self.focus(w)
+
+    def _wincmd(self, k: str) -> None:
+        wins = self.tab.windows
+        i = wins.index(self.win)
+        if k in ("w", "\x17"):
+            self.focus(wins[(i + 1) % len(wins)])
+        elif k == "W":
+            self.focus(wins[i - 1])
+        elif k in ("s", "S"):
+            self.split()
+        elif k == "v":
+            self.split(vertical=True)
+        elif k in ("c", "q"):
+            self._ex("q" if k == "q" else "close")
+        elif k == "o":
+            self._ex("only")
+        elif k in ("+", "-", "<", ">", "=", "_", "|"):
+            w = self.win
+            if k == "=":                                    # the engine's shape (keys/windows.py)
+                self.resize_wish = (w, None)
+            elif k in "+-_":
+                self.resize_wish = (w, ("height", 10 ** 6 if k == "_" else w.height + (1 if k == "+" else -1)))
+            else:
+                self.resize_wish = (w, ("width", 10 ** 6 if k == "|" else w.width + (1 if k == ">" else -1)))
+            self.requests.append("win.resize")
+
     def _ex(self, cmd: str) -> None:
         cmd = cmd.strip()
+        if cmd in ("sp", "split", "new", "vs", "vsplit", "vnew"):
+            w = self.split(vertical=cmd.startswith("v"))
+            if cmd.endswith("new"):
+                w.buffer, w.cursor, w.top = Buffer(), Pos(0, 0), 0
+                self.buffers.append(w.buffer)
+            return
+        if cmd in ("tabnew", "tabe", "tabedit"):
+            return self.tabnew()
+        if cmd in ("tabn", "tabnext", "tabp", "tabprevious", "gt", "gT"):
+            i = self.tabs.index(self.tab) + (1 if cmd in ("tabn", "tabnext", "gt") else -1)
+            return self.focus(self.tabs[i % len(self.tabs)].win)
+        if cmd in ("close", "clo"):
+            if not self.close():
+                self._msg("E444: Cannot close last window", "error")
+            return
+        if cmd in ("only", "on"):
+            keep = self.win
+            for w in list(self.tab.windows):
+                if w is not keep:
+                    tree_close(self.tab, w)
+            return
+        if cmd in ("q", "q!") and (len(self.tab.windows) > 1 or len(self.tabs) > 1) and (
+                cmd == "q!" or not self.buf.modified or any(
+                    w.buffer is self.buf for t2 in self.tabs for w in t2.windows if w is not self.win)):
+            self.close()
+            return
         if cmd in ("w", "wq", "x"):
             self.act("file.save")
             if cmd != "w" and not self.buf.modified:
@@ -425,7 +568,16 @@ class FakeEditor:
             b = self.buf
             self.mode, self.visual = "visual_line", (Pos(0, 0), Pos(len(b.lines) - 1, 0))
             self.win.cursor = Pos(len(b.lines) - 1, 0)
-        elif name == "mouse.click":
+        elif name == "tab.select":
+            i = int(kw["index"])
+            if 0 <= i < len(self.tabs):
+                self.focus(self.tabs[i].win)
+            return
+        if name.startswith("mouse.") and kw.get("win") is not None and kw["win"] is not self.win:
+            if self.mode.startswith("visual"):
+                self.mode, self.visual = "normal", None
+            self.focus(kw["win"])
+        if name == "mouse.click":
             if self.mode.startswith("visual"):
                 self.mode, self.visual = "normal", None
             p = kw["pos"]

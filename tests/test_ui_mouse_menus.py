@@ -3,6 +3,8 @@ text (click, double, triple, drag, gutter, past the end, a wrapped row, CJK), th
 the overview and About, and the same paths through feed_keys (the IPC)."""
 from __future__ import annotations
 
+from py_vim.ui.menus import items as menus_items
+
 import pytest
 
 from py_vim.term import text
@@ -12,6 +14,13 @@ from py_vim.term.render import _modes_off, _modes_on
 from py_vim.ui import app as app_mod, i18n
 from py_vim.ui.app import App
 from py_vim.ui.fake import Buffer, FakeEditor, Pos
+
+
+@pytest.fixture(autouse=True)
+def _state_home(tmp_path, monkeypatch):
+    """The What's-new toggle writes the user's state file: never the real one."""
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -69,8 +78,8 @@ def test_alt_letter_and_checks_and_themes_and_language():
     a.handle(Key("enter"))
     assert a.theme.name == "dark"
     a.handle(Key("o", alt=True))
-    a.handle(Key("end"))                                   # Français
-    a.handle(Key("up")); a.handle(Key("up"))               # 中文
+    a.handle(Key("end"))                                   # What's new after an update
+    a.handle(Key("up")); a.handle(Key("up")); a.handle(Key("up"))   # Français, 日本語, 中文
     a.handle(Key("enter"))
     assert rows(a)[0].split()[0] == "文件(F)"
 
@@ -100,7 +109,8 @@ def test_click_title_item_and_outside():
     press(a, x0 + 1, 0)
     assert a.state.menu == "help"
     x, y, w, h, items = a.layout["dropdown"]
-    about_row = next(yy for yy, i in items if i == 1)
+    at = next(i for i, e in enumerate(menus_items(a, "help")) if e and e.target == "help.about")
+    about_row = next(yy for yy, i in items if i == at)
     press(a, x + 3, about_row)
     assert a.state.menu is None and a.state.overlay == "about"
     r = rows(a)
@@ -140,7 +150,7 @@ def test_click_places_the_cursor_cjk_gutter_and_past_the_end():
     a = mk(["ab中文x", "\tz", "end"])
     a.editor.options.number = True
     rows(a)
-    tx = a.layout["rowmap"][2][4]                         # the text's first column
+    tx = a.layout["rowmap"][(0, 2)][4]                         # the text's first column
     press(a, tx + 3, 2)                                    # the right half of 中
     assert a.editor.win.cursor == Pos(0, 2)
     press(a, tx + 5, 2)                                    # 文 (its left half)
