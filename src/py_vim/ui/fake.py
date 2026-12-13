@@ -72,16 +72,36 @@ class Buffer:
             fn(ch)
         return ch
 
+    lossy = False                # read with replacement characters: never written back
+
     @classmethod
-    def load(cls, path: str) -> "Buffer":
+    def load(cls, path: str):
+        """io's load (interfaces §5: every encoding, BOM and EOL kept byte for byte) when io is
+        there; else a strict read of its own: UTF-8 and BOM-marked UTF-8/UTF-16 round-trip, and
+        anything else is shown with replacement characters and marked lossy, so save refuses it
+        (a GBK file came back as U+FFFD before, found by comp-io's mesh_check, 2026-12-13)."""
+        files = _io_files()
+        b = cls(None, path)
+        if files is not None:                         # io's decoding, on this Buffer (comp-io's shape)
+            try:
+                raw = Path(path).read_bytes()
+            except FileNotFoundError:
+                return b
+            d = files.decode(raw)
+            b.lines, b.encoding, b.bom, b.eol = d.lines, d.encoding, d.bom, d.eol
+            return b
         p = Path(path)
         if not p.exists():
-            return cls(None, path)
+            return b
         raw = p.read_bytes()
-        b = cls(None, path)
-        if raw.startswith(b"\xef\xbb\xbf"):
-            b.bom, raw = True, raw[3:]
-        text = raw.decode("utf-8", "replace")
+        for mark, enc in _BOMS:
+            if raw.startswith(mark):
+                b.bom, b.encoding, raw = True, enc, raw[len(mark):]
+                break
+        try:
+            text = raw.decode(b.encoding)
+        except UnicodeDecodeError:
+            text, b.lossy = raw.decode(b.encoding, "replace"), True
         if "\r\n" in text:
             b.eol = "\r\n"
             text = text.replace("\r\n", "\n")
@@ -90,12 +110,48 @@ class Buffer:
         b.lines = text.split("\n")
         return b
 
-    def save(self, path: str | None = None) -> None:
+    def save(self, path: str | None = None, force: bool = False) -> None:
+        """io's encode and atomic write when io is there (its SaveError: E513 lossy, E505
+        read-only); else our own, which raises SaveError("E513") rather than write a byte the
+        file did not have."""
         path = path or self.path
-        data = self.eol.join(self.lines) + self.eol
-        Path(path).write_bytes((b"\xef\xbb\xbf" if self.bom else b"") + data.encode(self.encoding))
+        if not path:
+            raise SaveError("E32", "No file name")
+        files = _io_files()
+        if files is not None:
+            files.write_file(path, files.encode(self.lines, self.encoding, self.bom, self.eol), force=force)
+            if self.path is None:
+                self.path = path
+            self.modified = False
+            return
+        if self.lossy:
+            raise SaveError("E513", "write error, conversion failed (the file is not UTF-8; "
+                                    "py-vim's io writes it back in its own encoding)")
+        try:
+            data = (self.eol.join(self.lines) + self.eol).encode(self.encoding)
+        except UnicodeEncodeError:
+            raise SaveError("E513", f"write error, conversion failed ({self.encoding})") from None
+        bom = next((m for m, e in _BOMS if e == self.encoding), b"") if self.bom else b""
+        Path(path).write_bytes(bom + data)
         self.path = path
         self.modified = False
+
+
+_BOMS = ((b"\xef\xbb\xbf", "utf-8"), (b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be"))
+
+
+class SaveError(OSError):
+    def __init__(self, code: str, text: str) -> None:
+        super().__init__(f"{code}: {text}")
+        self.code, self.text = code, text
+
+
+def _io_files():
+    try:
+        from py_vim.io import files      # comp-io's (interfaces §5)
+    except ImportError:
+        return None
+    return files
 
 
 @dataclass(slots=True)
@@ -338,7 +394,11 @@ class FakeEditor:
             b = self.buf
             if not b.path:
                 return self._msg(t("msg.no_name"), "error")
-            b.save()
+            try:
+                b.save()
+            except OSError as e:                     # io's SaveError and ours: E513, E505 …
+                code, text = getattr(e, "code", ""), getattr(e, "text", str(e))
+                return self._msg(f"{code}: {text}" if code else text, "error")
             self._msg(t("msg.saved", name=b.path, lines=len(b.lines)))
         elif name == "file.quit":
             if self.buf.modified:
