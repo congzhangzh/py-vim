@@ -19,6 +19,22 @@ class Pos(NamedTuple):
     line: int
     col: int
 
+    # equal to any position-like object with the same line and col (a tuple, or another
+    # area's stand-in Pos), so code written against a stand-in keeps working
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, tuple):
+            return tuple.__eq__(self, other)
+        line = getattr(other, "line", None)
+        if line is None:
+            return NotImplemented
+        return self[0] == line and self[1] == getattr(other, "col", None)
+
+    def __ne__(self, other: object) -> bool:
+        r = self.__eq__(other)
+        return r if r is NotImplemented else not r
+
+    __hash__ = tuple.__hash__
+
 
 @dataclass(frozen=True, slots=True)
 class Change:
