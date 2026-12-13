@@ -10,7 +10,9 @@ Usage:
       it (or `-m py_vim.ctl`) runs the server (`py-vim-ctl headless`) and every check.
   release/mesh_check.py --ssh USER@HOST [--ssh ...] [--ref HEAD]
       each machine: this checkout's commit (`git archive` + scp + tar, SOURCE_COMMIT kept
-      beside it) unpacked in ~/tmp/py-vim-mesh/<sha> there, then `uv run` this script there.
+      beside it) unpacked in ~/tmp/py-vim-mesh/<sha> there, then this script run there by the
+      machine's own Python >= 3.14 with PYTHONPATH=src (py-vim has no dependencies: no install,
+      no network).
       Machines are given on the command line only: no address lives in the repo.
 
 Checks (each on a fresh file in a temp folder, removed at the end):
@@ -291,9 +293,12 @@ def _on_host(host, tar, d, sha):
     r = run([*SSH, "-n", host, prep])
     if r.returncode:
         return {"host": host, "ok": False, "stage": "unpack", "detail": r.stderr.strip()[:500]}
-    # uv may live in ~/.local/bin, which a non-interactive ssh shell does not put on PATH
-    go = (f'export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"; cd {d} && '
-          "uv run --quiet --no-dev python release/mesh_check.py python -m py_vim")
+    # py-vim has no dependencies: the machine's own Python >= 3.14 runs it from src/, no
+    # install and no network (a machine whose way to PyPI hangs still gets checked)
+    go = (f'cd {d} && for p in python3.15 python3.14 python3; do '
+          'command -v $p >/dev/null 2>&1 && $p -c "import sys; sys.exit(sys.version_info < (3, 14))" '
+          '&& break; p=""; done; [ -n "$p" ] || { echo "no Python >= 3.14" >&2; exit 3; }; '
+          'PYTHONPATH=src $p release/mesh_check.py $p -m py_vim')
     r = run([*SSH, "-n", host, go])
     last = (r.stdout.strip().splitlines() or [""])[-1]
     try:
@@ -302,6 +307,7 @@ def _on_host(host, tar, d, sha):
         return {"host": host, "ok": False, "stage": "run",
                 "detail": (r.stderr.strip() or last)[-500:]}
     got["host"] = host
+    got["commit"] = sha[:12]
     got["wall"] = round(time.monotonic() - t0, 1)
     return got
 
