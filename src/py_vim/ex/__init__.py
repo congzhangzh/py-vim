@@ -16,4 +16,7 @@ __all__ = ["ExError", "PatternError", "execute", "pattern"]
 def execute(editor, line: str) -> None:
     """Run one ``:`` line on the editor. Not built yet (comes after the pattern batch): every
     line is E492, as Vim says for a command it does not know."""
+    from py_vim.ex import _bridge          # the RM's save/quit bridge for 20261213.1
+    if _bridge.run(editor, line):
+        return
     raise ExError(492, f"Not an editor command: {line}")
