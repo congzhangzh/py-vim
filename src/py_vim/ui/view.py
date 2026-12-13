@@ -60,9 +60,12 @@ def opt(editor, name: str, default):
     o = getattr(editor, "options", None)
     if o is None:
         return default
-    v = getattr(o, name, None) if not isinstance(o, dict) else o.get(name)
-    if v is None and not isinstance(o, dict) and hasattr(o, "get"):
-        v = o.get(name)
+    try:                                   # an option the editor lacks never kills the screen
+        v = getattr(o, name, None) if not isinstance(o, dict) else o.get(name)
+        if v is None and not isinstance(o, dict) and hasattr(o, "get"):
+            v = o.get(name)
+    except (AttributeError, KeyError, TypeError):
+        v = None
     return default if v is None else v
 
 
@@ -434,12 +437,18 @@ def _window(app: "App", win, x: int, y: int, w: int, h: int, current: bool) -> N
                 if kind:
                     s.put(x, yy, "▁" if kind == "delete" else "▌", th["sign_" + kind])
                 if nw:
+                    # Vim: 'rnu' alone shows 0 on the cursor line; 'nu' + 'rnu' shows its
+                    # number there, left-aligned
                     if rnu and ln != cur.line:
-                        num = abs(ln - cur.line)
+                        label = str(abs(ln - cur.line)).rjust(nw - 1)
+                    elif rnu and not number:
+                        label = "0".rjust(nw - 1)
+                    elif rnu:
+                        label = str(ln + 1).ljust(nw - 1)
                     else:
-                        num = ln + 1
+                        label = str(ln + 1).rjust(nw - 1)
                     st = th["gutter_cur"] if ln == cur.line and current else th["gutter"]
-                    s.put(x + 1, yy, str(num).rjust(nw - 1) + " ", st)
+                    s.put(x + 1, yy, label + " ", st)
             last = row_starts[r + 1] if r + 1 < len(row_starts) else len(widths)
             app.layout["rowmap"][(x, yy)] = (win, ln, first, last, x + gut, 0 if wrap else win.leftcol)
             vc = sum(widths[:first])
