@@ -303,6 +303,32 @@ def _menubar(app: "App", y: int) -> None:
         app.layout["menus"].append((x0, x1, name))
 
 
+def _banner(app: "App", bn, x: int, y: int, w: int) -> None:
+    """A row over the text: io's question (a file changed on disk under your unsaved changes, a
+    crashed session's work) and its buttons, clickable and on Alt+letter. The buttons are drawn
+    first from the right, so a narrow window keeps them and cuts the text."""
+    s, th = app.screen, app.theme
+    text, btns = bn
+    s.put(x, y, " " * w, th["banner"])
+    labels = [(f" Alt+{key} {label} ", target) for label, key, target in btns]
+    total = sum(width(lb) + 1 for lb, _ in labels)
+    bx = x + max(w - total, 0)
+    room = bx - x - 1
+    if room > 2:
+        msg = " " + text
+        if width(msg) > room:
+            while msg and width(msg + "…") > room:
+                msg = msg[:-1]
+            msg += "…"
+        s.put(x, y, msg, th["banner"])
+    for lb, target in labels:
+        if bx + width(lb) > x + w:
+            break
+        x1 = s.put(bx, y, lb, th["banner_key"])
+        app.layout["buttons"].append((bx, x1, y, target))
+        bx = x1 + 1
+
+
 def _title(app: "App", win, x: int, y: int, w: int, current: bool) -> None:
     s, th = app.screen, app.theme
     s.put(x, y, "─" * w, th["title"])
@@ -392,6 +418,10 @@ def _window(app: "App", win, x: int, y: int, w: int, h: int, current: bool) -> N
     if th_rows <= 0:
         return
     b = win.buffer
+    bn = app.banner(b)
+    if bn is not None and th_rows >= 2:              # io asks about this buffer: one row for it
+        _banner(app, bn, x, ty, w)
+        ty, th_rows = ty + 1, th_rows - 1
     lines = b.lines
     n = len(lines)
     number, rnu = bool(opt(ed, "number", False)), bool(opt(ed, "relativenumber", False))

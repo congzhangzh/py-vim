@@ -34,7 +34,7 @@ ROLES = (
     "ov_text", "ov_head", "ov_slogan", "ov_title", "ov_key",                               # the overview
     "syn_comment", "syn_string", "syn_number", "syn_keyword", "syn_constant", "syn_function",
     "syn_builtin", "syn_preproc", "syn_error", "syn_add", "syn_delete",                     # colours
-    "tabline", "tabline_sel", "debug",
+    "tabline", "tabline_sel", "debug", "banner", "banner_key",
 )
 
 
@@ -74,6 +74,7 @@ def _blue() -> dict[str, Style]:
         "syn_error": Style(WHITE, RED), "syn_add": Style(LGREEN, page), "syn_delete": Style(LRED, page),
         "tabline": Style(BLACK, CYAN), "tabline_sel": Style(WHITE, page, bold=True),
         "debug": Style(BLACK, LGREEN),
+        "banner": Style(WHITE, RED, bold=True), "banner_key": Style(BLACK, GREY),
     }
 
 
@@ -111,6 +112,7 @@ def _dark() -> dict[str, Style]:
         "syn_error": Style(0xFFFFFF, 0xAF0000), "syn_add": Style(0x98C379, bg), "syn_delete": Style(0xE06C75, bg),
         "tabline": Style(0xA8A8A8, 0x303030), "tabline_sel": Style(0xFFFFFF, bg, bold=True),
         "debug": Style(0x000000, 0x87D787),
+        "banner": Style(0xFFFFFF, 0x870000, bold=True), "banner_key": Style(0x000000, 0xD0D0D0),
     }
 
 
@@ -148,6 +150,7 @@ def _light() -> dict[str, Style]:
         "syn_error": Style(0xFFFFFF, 0xD70000), "syn_add": Style(0x008700, bg), "syn_delete": Style(0xD70000, bg),
         "tabline": Style(0x303030, 0xD0D0D0), "tabline_sel": Style(0x000000, bg, bold=True),
         "debug": Style(0x000000, 0xAFD7AF),
+        "banner": Style(0xFFFFFF, 0xAF0000, bold=True), "banner_key": Style(0x000000, 0xE4E4E4),
     }
 
 

@@ -83,7 +83,6 @@ class App:
         self.layout: dict = {}                   # where view.py drew things, for the mouse
         self.out_of_band: list[str] = []         # OSC 52 and the like, after the next frame
         self._dirty = True
-        self._signs: tuple[object, int, dict[int, str]] | None = None
         self._t0 = time.perf_counter()
         self._hl: dict[int, tuple] = {}         # id(buffer) -> (buffer, path, Highlighter | None)
         self._syntax_due = False
@@ -93,6 +92,9 @@ class App:
         # a child of a split is keyed by its first window (ui/layout.py)
         self.sizes: dict[tuple, int] = {}
         self.whatsnew_check = False             # run() sets it: the box once per new version
+        self.follower = None                    # io's Follower and Keeper (attach_io, in run())
+        self.keeper = None
+        self._io_failed = False
 
     # -- input ---------------------------------------------------------------------------
     def handle(self, ev) -> None:
@@ -120,6 +122,10 @@ class App:
             return
         if st.menu is not None:
             return self._menu_key(k)
+        if k.alt and not k.ctrl and len(k.key) == 1:
+            target = self._banner_keys().get(k.key.lower())
+            if target:                                     # the banner's buttons: Alt+K/T/C, R/D
+                return self.act(target)
         if k.alt and not k.ctrl and len(k.key) == 1 and k.key.upper() in _HOT:
             return self.open_menu(_HOT[k.key.upper()])
         act = keys.ui_action(k, getattr(self.editor, "mode", "normal"))
@@ -140,7 +146,8 @@ class App:
         batch: list[str] = []
         for tok in toks:
             if self.state.overlay is not None or self.state.menu is not None or (
-                    tok.startswith("<M-") and len(tok) == 5 and tok[3].upper() in _HOT):
+                    tok.startswith("<M-") and len(tok) == 5 and (
+                        tok[3].upper() in _HOT or tok[3].lower() in self._banner_keys())):
                 if batch:                                  # a menu or the overview has the keys
                     self.editor.feed(batch)
                     batch = []
@@ -517,6 +524,10 @@ class App:
                 self.state.overlay = "whatsnew"
         elif name == "win.resize":
             self.resize(getattr(self.editor, "resize_wish", None))
+        elif name.startswith("follow.") and self.follower is not None:
+            self.follower.act(name)
+        elif name.startswith("swap.") and self.keeper is not None:
+            self.keeper.act(name)
         else:
             self.editor.act(name, **kw)
         self._requests()
@@ -558,23 +569,95 @@ class App:
 
     # -- io's change marks, cached per change ---------------------------------------------
     def signs(self, buffer) -> dict[int, str]:
-        tick = getattr(buffer, "changedtick", 0)
-        if self._signs and self._signs[0] is buffer and self._signs[1] == tick:
-            return self._signs[2]
-        marks: dict[int, str] = {}
+        """io's change marks for a buffer, {line: add|change|delete}. io caches them per buffer,
+        changedtick and base (git HEAD or the file as opened), so asking every frame is cheap and
+        a reload, a save or a commit shows at once."""
         try:
             from py_vim.io.gutter import changes   # comp-io's (interfaces §5)
         except ImportError:
-            changes = None
-        if changes is not None:
-            try:
-                for first, last, kind in changes(buffer):
-                    for ln in range(first, max(first, last) + 1):
-                        marks[ln] = kind
-            except Exception:                      # the gutter is a help, never a crash
-                marks = {}
-        self._signs = (buffer, tick, marks)
+            return {}
+        marks: dict[int, str] = {}
+        try:
+            for first, last, kind in changes(buffer):
+                for ln in range(first, max(first, last) + 1):
+                    marks[ln] = kind
+        except Exception:                          # the gutter is a help, never a crash
+            return {}
         return marks
+
+    # -- io: follow the disk and keep swap files (interfaces §5, io batch 2) ----------------
+    def attach_io(self) -> None:
+        """io's Follower (a file changed on disk: reload, or a banner when the buffer has
+        unsaved changes) and Keeper (swap files; a crashed session's work offered at open)."""
+        try:
+            from py_vim.io.follow import Follower
+            from py_vim.io.swap import Keeper
+        except ImportError:
+            return
+        ed = self.editor
+        self.follower = getattr(ed, "follower", None) or Follower(ed)
+        self.keeper = getattr(ed, "swap", None) or Keeper(ed)
+        self.poll_io()
+
+    def _io_sig(self) -> tuple:
+        f, k, ed = self.follower, self.keeper, self.editor
+        ms = getattr(ed, "messages", None) or []
+        bufs = [w.buffer for t in (getattr(ed, "tabs", None) or []) for w in (getattr(t, "windows", None) or [])]
+        return (getattr(f, "reloads", 0), tuple(sorted(getattr(f, "conflicts", {}) or {})),
+                tuple(sorted(getattr(k, "pending", {}) or {})), len(ms), id(ms[-1]) if ms else 0,
+                tuple(getattr(b, "changedtick", 0) for b in bufs))
+
+    def poll_io(self) -> bool:
+        """One turn of io's watchers (stat only; they pace themselves). Marks the frame dirty
+        when they changed anything: a reload, a banner, a message."""
+        if self.follower is None and self.keeper is None:
+            return False
+        before = self._io_sig()
+        for w in (self.follower, self.keeper):
+            if w is None:
+                continue
+            try:
+                w.poll()
+            except Exception as e:                 # io's trouble is shown, never fatal
+                if not self._io_failed:
+                    self._io_failed = True
+                    say = getattr(self.editor, "msg", None)
+                    if say is not None:
+                        say(f"py-vim: file watch failed: {e}", "error")
+        if self._io_sig() != before:
+            self._dirty = True
+            return True
+        return False
+
+    def banner(self, buffer):
+        """What io asks the user about this buffer, or None: (text, [(label, alt key, target)])."""
+        f, k = self.follower, self.keeper
+        name = (getattr(buffer, "path", None) or "").replace("\\", "/").rsplit("/", 1)[-1]
+        c = f.banner(buffer) if f is not None else None
+        if c is not None:
+            if c.disk is None:
+                text = i18n.t("bn.deleted", name=name)
+            elif c.compared:
+                text = i18n.t("bn.compared", name=name)
+            else:
+                text = i18n.t("bn.changed", name=name)
+            btns = [(i18n.t("bn.keep"), "K", "follow.keep"), (i18n.t("bn.take"), "T", "follow.take")]
+            if c.disk is not None and not c.compared:
+                btns.append((i18n.t("bn.compare"), "C", "follow.compare"))
+            return text, btns
+        found = k.found(buffer) if k is not None else None
+        if found is not None:
+            when = time.strftime("%Y-%m-%d %H:%M", time.localtime(found.time)) if found.time else "?"
+            return (i18n.t("bn.swap", name=name, when=when, lines=len(found.lines)),
+                    [(i18n.t("bn.recover"), "R", "swap.recover"), (i18n.t("bn.discard"), "D", "swap.discard")])
+        return None
+
+    def _banner_keys(self) -> dict[str, str]:
+        """Alt+letter -> target for the current window's banner (never steals a plain key)."""
+        if self.follower is None and self.keeper is None:
+            return {}
+        bn = self.banner(self.editor.win.buffer)
+        return {key.lower(): target for _l, key, target in bn[1]} if bn else {}
 
     # -- one frame -----------------------------------------------------------------------
     def draw(self) -> None:
@@ -630,20 +713,34 @@ class App:
         a turn waits at most 0.1 s so a request is answered within that."""
         if self.renderer is not None:
             self.renderer.start()
+        if self.follower is None and self.keeper is None:
+            self.attach_io()
+        clean = False
         try:
             while not self.state.quit:
-                wait = 1.0
+                # a turn ends on a key or after TICK: the disk is watched while nobody types
+                wait = TICK
                 if server is not None:
                     server.poll()
                     if self.state.quit:
                         break
-                    wait = 0.1
+                    wait = min(wait, 0.1)
+                self.poll_io()
                 self.step(timeout=wait)
             if server is not None:
                 server.poll()
+            clean = True
         finally:
             if self.renderer is not None:
                 self.renderer.stop()
+            if clean and self.keeper is not None:
+                try:
+                    self.keeper.close()                    # a clean end: no swap left behind
+                except Exception:                          # noqa: BLE001 - leaving anyway
+                    pass
+
+
+TICK = 0.25   # the loop's longest wait for a key: io's Follower stats files at this pace
 
 
 # -- start ---------------------------------------------------------------------------------
