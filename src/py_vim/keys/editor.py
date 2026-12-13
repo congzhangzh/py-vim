@@ -26,6 +26,7 @@ from py_vim.keys.insert import InsertMixin
 from py_vim.keys.normal import NormalMixin
 from py_vim.keys.options import Options
 from py_vim.keys.simple import SimpleMixin
+from py_vim.keys.windows import WindowsMixin
 from py_vim.keys import notation
 
 
@@ -59,6 +60,12 @@ class Window:
 class Tab:
     windows: list[Window]
     win: Window
+    layout: object = None        # ("col"|"row", [children]) or a Window (interfaces v3 §8)
+    prev_win: Window | None = None
+
+    def __post_init__(self) -> None:
+        if self.layout is None:
+            self.layout = self.windows[0] if len(self.windows) == 1 else ("col", list(self.windows))
 
 
 @dataclass(slots=True)
@@ -69,7 +76,7 @@ class Dot:
     reg: str | None = None
 
 
-class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin):
+class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin, WindowsMixin):
     def __init__(self, buffer: Buffer | None = None, options: Options | None = None) -> None:
         buf = buffer if buffer is not None else Buffer([""])
         self.options = options or Options()
@@ -124,6 +131,7 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin)
         tree.cursor_fn = lambda b=buf: self._cursor_in(b)
         self._undo[id(buf)] = tree
         self._marks[id(buf)] = Marks(buf)
+        buf.listeners.append(self._follow_changes(buf))
 
     @property
     def win(self) -> Window:
@@ -212,27 +220,6 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin)
         return (self.visual_start, self.cursor)
 
     # -- windows and tabs (Ctrl-W keys and :sp :vs :tabnew come in batch 3) --------------------------
-    def split(self, vertical: bool = False, buffer: Buffer | None = None) -> Window:
-        """A new window above (beside) the current one, on the same buffer or ``buffer``."""
-        cur = self.win
-        b = buffer or cur.buffer
-        self._add_buffer(b)
-        w = Window(b, cur.cursor if b is cur.buffer else Pos(0, 0), cur.top, cur.leftcol,
-                   cur.height, cur.width, cur.curswant)
-        i = self.tab.windows.index(cur)
-        self.tab.windows.insert(i, w)
-        self.win = w
-        return w
-
-    def tabnew(self, buffer: Buffer | None = None) -> Tab:
-        b = buffer or Buffer([""])
-        self._add_buffer(b)
-        w = Window(b)
-        t = Tab([w], w)
-        self.tabs.insert(self.tabs.index(self.tab) + 1, t)
-        self.tab = t
-        return t
-
     def edit(self, buffer: Buffer) -> None:
         """Show ``buffer`` in the current window."""
         self._add_buffer(buffer)

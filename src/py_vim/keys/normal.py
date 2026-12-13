@@ -53,10 +53,13 @@ class NormalMixin:
     # one command
     # =========================================================================================
     def _command(self):
-        if self.mode == "simple":
-            yield from self._simple_command()
-            return
+        # the mode is decided when the first key arrives, not before: an act() between keys
+        # (options.mode_toggle) may have switched it while the machine waited
         self._cmd_keys: list[str] = []
+        first = yield from self._getkey()
+        if self.mode == "simple":
+            yield from self._simple_command(first)
+            return
         self._pending = False
         self._dot_ok = True
         self._set_want = True
@@ -64,7 +67,7 @@ class NormalMixin:
         buf = self.buf
         tick = buf.changedtick
         self.undotree().begin(self.cursor)
-        reg, count, k = yield from self._prefix()
+        reg, count, k = yield from self._prefix(first)
         self._pending = True
         if self.visual_mode:
             yield from self._visual_key(k, count, reg)
@@ -96,11 +99,14 @@ class NormalMixin:
         if self._set_want and self.mode in ("normal", "visual", "visual_line", "visual_block"):
             self._update_want()
 
-    def _prefix(self):
+    def _prefix(self, first: str | None = None):
         reg = None
         count = 0
         while True:
-            k = yield from self._getkey()
+            if first is not None:
+                k, first = first, None
+            else:
+                k = yield from self._getkey()
             if k == '"':
                 r = yield from self._getkey()
                 if r not in _REGISTER_NAMES:
@@ -132,7 +138,7 @@ class NormalMixin:
     # =========================================================================================
     def _normal_key(self, k: str, count: int, reg: str | None):
         n = count or 1
-        if k in ("g", "z", "Z", "[", "]", "\x17"):
+        if k in ("g", "z", "Z", "[", "]"):
             k2 = yield from self._getkey()
             k = k + k2
         if k in _OPERATORS:
@@ -447,16 +453,12 @@ class NormalMixin:
 
     def _op_shift(self, r: Region, right: bool, times: int) -> None:
         first, last = r.start.line, r.end.line
-        if r.kind == "char" and r.end.col == 0 and r.end.line > r.start.line and False:
-            last -= 1
         sw = self.options.shiftwidth or self.options.tabstop
         for ln in range(first, last + 1):
             s = self.lines[ln]
             if not s:
                 continue
             ind = first_nonblank(s)
-            if ind == len(s) and not right and False:
-                pass
             w = M.screen_col(s, ind, self.options.tabstop)
             for _ in range(times):
                 if right:
@@ -906,9 +908,6 @@ def _m_star(forward: bool, whole: bool):
         while i < len(line) and not is_keyword(line[i], isk):
             i += 1
         if i < len(line):
-            a = i
-            while a > 0 and is_keyword(line[a - 1], isk) and a > c - 0 or (a > 0 and a > c and False):
-                break
             a = i
             while a > 0 and is_keyword(line[a - 1], isk):
                 a -= 1
