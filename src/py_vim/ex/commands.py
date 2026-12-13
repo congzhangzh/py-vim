@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from py_vim.core.buffer import Pos
+from py_vim.ex import files as F
 from py_vim.ex import parse as X
 from py_vim.ex import pattern as P
 from py_vim.ex.errors import ExError
@@ -313,11 +314,14 @@ def _undo(editor, cmd):
 
 def _write(editor, cmd, buf=None) -> bool:
     arg = cmd.arg.strip()
-    if arg.startswith("!") or arg.startswith(">>"):
-        raise ExError(383, f"Invalid argument: {arg} (:w !cmd and :w >> come later)")
-    if cmd.addr_count and not (cmd.line1 == 0 and cmd.line2 == len(editor.lines) - 1):
-        raise ExError(383, "Invalid argument: writing part of a buffer comes later")
-    return editor.save(buf, arg or None)
+    partial = cmd.addr_count and not (cmd.line1 == 0 and cmd.line2 == len(editor.lines) - 1)
+    if arg.startswith("!") or arg.startswith(">>") or partial:
+        return F.write_part(editor, cmd, arg)
+    return editor.save(buf, F._expand(editor, arg) if arg else None)
+
+
+def _more_windows(editor) -> bool:
+    return sum(len(t.windows) for t in editor.tabs) > 1
 
 
 @handler("write")
@@ -331,11 +335,21 @@ def _wq(editor, cmd):
     if cmd.name == "wq" or editor.buf.modified or arg:
         if not _write(editor, cmd):
             return
+    if _more_windows(editor):
+        F._close(editor)
+        return
     editor.requests.append("app.quit")
 
 
-@handler("quit", "qall", "quitall")
+@handler("quit")
 def _q(editor, cmd):
+    if F.quit_window(editor, cmd):
+        return
+    _quit_all(editor, cmd)
+
+
+@handler("qall", "quitall")
+def _quit_all(editor, cmd):
     if not cmd.bang:
         mod = editor.modified_buffers()
         if mod:
@@ -356,6 +370,29 @@ def _wa(editor, cmd):
 def _wqa(editor, cmd):
     if all(editor.save(b) for b in list(editor.modified_buffers())):
         editor.requests.append("app.quit")
+
+
+# -- windows, tabs, buffers, files, the shell (files.py) ------------------------------------------
+
+for _names, _fn in [
+    (("edit",), F.edit), (("enew",), F.enew), (("split", "vsplit", "new", "vnew"), F.split),
+    (("close",), F.close), (("only",), F.only),
+    (("tabnew", "tabedit"), F.tabnew), (("tabnext",), F.tabnext),
+    (("tabprevious", "tabNext"), F.tabprev), (("tabfirst", "tabrewind", "tablast"), F.tabfirst),
+    (("tabclose",), F.tabclose), (("tabonly",), F.tabonly),
+    (("buffer",), F.buffer), (("bnext", "bprevious", "bNext"), F.bnext),
+    (("bdelete", "bwipeout"), F.bdelete), (("ls", "buffers", "files"), F.ls),
+    (("!",), F.bang),
+]:
+    for _n in _names:
+        HANDLERS[_n] = _fn
+
+
+@handler("read")
+def _read(editor, cmd):
+    if cmd.bang:                       # ":r!cmd" is ":r !cmd"
+        cmd.arg = "!" + cmd.arg
+    F.read(editor, cmd)
 
 
 # -- :s :g -------------------------------------------------------------------------------------
