@@ -104,7 +104,7 @@ def test_numbers_signs_and_relative(monkeypatch):
     a._dirty = True
     a.step()
     r = rows(a)
-    assert r[2].startswith("   2 line 0") and r[4].startswith("   3 line 2") and r[5].startswith("   1 line 3")
+    assert r[2].startswith("   2 line 0") and r[4].startswith(" 3   line 2") and r[5].startswith("   1 line 3")
     import types
     fake_gutter = types.ModuleType("py_vim.io.gutter")
     fake_gutter.changes = lambda buf: [(0, 0, "add"), (2, 3, "change"), (5, 5, "delete")]

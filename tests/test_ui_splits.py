@@ -476,3 +476,32 @@ def test_help_menu_shows_the_newest_notes_in_a_checkout(monkeypatch):
     r = frame(a)
     newest = next(iter(whatsnew._notes()))                         # the file is newest first
     assert a.state.overlay == "whatsnew" and any(newest in ln for ln in r)
+
+
+# -- the number gutter, Vim's way; options the editor lacks ------------------------------------------
+def test_relativenumber_gutter_like_vim():
+    a = mk(["one", "two", "three"], size=(40, 10))
+    keys(a, ":set rnu<CR>j")
+    r = frame(a)
+    assert [ln[:5] for ln in r[2:5]] == ["   1 ", "   0 ", "   1 "]      # rnu alone: 0 on the cursor
+    keys(a, ":set nu<CR>")
+    r = frame(a)
+    assert [ln[:5] for ln in r[2:5]] == ["   1 ", " 2   ", "   1 "]      # nu+rnu: its number, left
+
+
+def test_an_option_the_editor_lacks_never_crashes():
+    from py_vim.ui.view import opt
+
+    class Strict:                                   # an Options whose get() raises for unknown names
+        def __getattr__(self, name):
+            raise AttributeError(name)
+
+        def get(self, name):
+            raise AttributeError(name)
+
+    class Ed:
+        options = Strict()
+    assert opt(Ed(), "numberwidth", 4) == 4
+    a = mk(["x"])
+    a.editor.options = Strict()
+    frame(a)                                        # draws with the defaults

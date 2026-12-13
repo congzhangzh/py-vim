@@ -26,7 +26,8 @@ def gutter(app):
 def test_number_options_draw_without_a_crash(app, cmd):
     app.feed_keys(cmd + "<CR>")
     rows = text_rows(app)
-    assert any(r.strip().startswith("1 a") for r in rows) or any(r.strip().startswith("0 a") for r in rows), rows
+    # the first line drawn with a number before it: "1 a", "0 a", or nu+rnu's left-aligned "1   a"
+    assert any(r.split()[:2] in (["1", "a"], ["0", "a"]) for r in rows if r.strip()), rows
     assert not any("Error" in r for r in rows), rows
 
 
