@@ -29,7 +29,7 @@ class InsertMixin:
         self.set_mark("[", self.cursor)
         start_line = self.cursor.line
         while True:
-            k = yield from self._getkey()
+            k = yield from self._getkey("i")
             if k in (ESC, "\x03"):
                 break
             if k in ("<Insert>",):

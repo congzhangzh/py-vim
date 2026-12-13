@@ -233,29 +233,13 @@ def _R(ed, count, reg):
 @cmd("u", "g-")
 def _u(ed, count, reg):
     ed._dot_ok = False
-    tree = ed.undotree()
-    for i in range(_n(count)):
-        p = tree.undo()
-        if p is None:
-            if i == 0:
-                ed.msg("Already at oldest change")
-            break
-        ed.cursor = p
-    ed._clamp()
+    ed.undo(_n(count))
 
 
 @cmd("\x12", "g+")
 def _redo(ed, count, reg):
     ed._dot_ok = False
-    tree = ed.undotree()
-    for i in range(_n(count)):
-        p = tree.redo()
-        if p is None:
-            if i == 0:
-                ed.msg("Already at newest change")
-            break
-        ed.cursor = p
-    ed._clamp()
+    ed.redo(_n(count))
 
 
 @cmd("U")
@@ -470,6 +454,18 @@ def _gt(ed, count, reg):
 @cmd("gT", "<C-PageUp>")
 def _gT(ed, count, reg):
     ed._tab_next(count, back=True)
+
+
+@cmd("\x0f")
+def _ctrl_o(ed, count, reg):
+    ed._dot_ok = False
+    ed.jump_older(_n(count))
+
+
+@cmd("\t", "<Tab>")
+def _ctrl_i(ed, count, reg):
+    ed._dot_ok = False
+    ed.jump_newer(_n(count))
 
 
 @cmd("<F1>")
@@ -771,7 +767,7 @@ class CommandsMixin:
             while True:
                 self.cmdline = kind + buf
                 self.cmdline_cursor = cur + 1
-                k = yield from self._getkey()
+                k = yield from self._getkey("c")
                 if k in ("\r", "\n", "<kEnter>"):
                     if buf:
                         if buf in hist:
@@ -896,7 +892,37 @@ class CommandsMixin:
         except (ImportError, AttributeError):
             raise self.error(f"E492: Not an editor command: {line}", "E492") from None
         self.registers.set(":", line, "v")
-        execute(self, line)
+        try:
+            execute(self, line)
+        except Exception as e:   # noqa: BLE001 - ex's error, unless it is a map command ex lacks
+            if str(getattr(e, "code", "")).lstrip("E") != "492" or not self._map_fallback(line):
+                raise
+
+    def _map_fallback(self, line: str) -> bool:
+        """The map family, :let and :unlet while ex's table has no entry for them (ex sends
+        them to ``run_var_or_map`` once it has): False when ``line`` is not one of them."""
+        import re
+        from py_vim.keys.mappings import lookup
+        m = re.match(r"[\s:]*([a-z]+)(!?)", line)
+        full = lookup(m.group(1)) if m else None
+        if full is None:
+            return False
+        rest = line[m.end():]
+        # the command ends at a '|' not escaped by a backslash or Ctrl-V
+        i, cut = 0, None
+        while i < len(rest):
+            if rest[i] in "\\\x16" and i + 1 < len(rest):
+                i += 2
+                continue
+            if rest[i] == "|":
+                cut = i
+                break
+            i += 1
+        arg, after = (rest, None) if cut is None else (rest[:cut], rest[cut + 1:])
+        self.run_var_or_map(full, bool(m.group(2)), arg)
+        if after and after.strip():
+            self._ex(after)
+        return True
 
     # -- search as a motion ---------------------------------------------------------------------------
     def _search_motion(self, pat: str, off: str, forward: bool, count: int, start: Pos | None = None,

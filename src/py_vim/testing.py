@@ -41,5 +41,6 @@ def run_keys(lines: list[str], cursor: tuple[int, int], keys: str, options: str 
     ed.cursor = Pos(ln, min(max(cursor[1] - 1, 0), last_col(ed.lines[ln])))
     ed._update_want()
     ed.feed(parse(keys))
+    ed.map_timeout()      # the end of the keys: a key waiting for a longer mapping is resolved (Vim)
     c = ed.cursor
     return Result(list(ed.lines), (c.line + 1, c.col + 1), ed.registers.oracle())
