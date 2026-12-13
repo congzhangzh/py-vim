@@ -1,0 +1,435 @@
+# The pattern oracle's cases: a Vim pattern on a text. Real Vim's result for each is in
+# pattern_expected.json, written by `uv run python tests/ex/vim_pattern_oracle.py` (run it after
+# any change here, commit both). tests/test_ex_pattern.py holds py_vim.ex.pattern to it.
+#
+#   id           unique, p-<construct>-<what>
+#   pat          the Vim pattern ('...' literal strings: no TOML escapes)
+#   text         a name from [texts] or a list of lines
+#   ic scs magic 'ignorecase' 'smartcase' 'magic' (default false false true)
+#   prev         the previous substitute string, for ~ (mode "ml" only)
+#   mode         s (default: :%s///g, every match) | ml (matchlist) | first (searchpos, for
+#                patterns that cross lines); see vim_pattern_oracle.py
+#   unsupported  true: Vim takes it, py-vim raises PatternError on purpose (a known gap)
+#   gap          "why": a known difference still to fix (the test xfails; docs/differences.md)
+
+[texts]
+A = ["foo bar baz", "one two three", "  indented line", "", "last.line here"]
+B = ["Foo fOO foo FOO", "foobar barfoo", "x = a*b + c?d", "path/to/file.txt", "a.b.c", "[x] (y) {z}", "tab\there", 'back\slash ~tilde^ $dollar', "a]b-c^d"]
+U = ["héllo wörld café", "中文 字符 测试abc", "emoji 😀 here 😀x", "日本語のテキストとカタカナ", "한국어 텍스트", "ÀÉÎõü ßẞ", "мир Мир", "x²y₃ ①", "ａｂｃ　全角"]
+C = ["def f(a, b):", "    return (a + b) * [c, d]", "s = \"he said 'hi' there\"", "x = {k: v}", "<a><b>tag text</b></a>", "if x == 10 and y != 0x1F:", "aaa bbb aaa", "abcabcabc", "2026-12-13 10:20:30"]
+E = ["axc", "", "xx", "abc", "aaaa"]
+M = ["one", "two", "", "three four", "  five"]
+
+[[group]]
+name = "literal"
+case = [
+  {id = "p-lit-word", pat = 'foo', text = "A"},
+  {id = "p-lit-space", pat = 'o t', text = "A"},
+  {id = "p-lit-none", pat = 'zzz', text = "A"},
+  {id = "p-lit-unicode", pat = '字符', text = "U"},
+  {id = "p-lit-emoji", pat = '😀', text = "U"},
+  {id = "p-lit-slash", pat = 'to/file', text = "B"},
+  {id = "p-lit-bslash-slash", pat = 'to\/file', text = "B"},
+  {id = "p-lit-backslash", pat = 'k\\s', text = "B"},
+  {id = "p-lit-trailing-bs", pat = 'back\', text = ['back\slash'], mode = "ml"},
+  {id = "p-lit-tab", pat = '\t', text = "B"},
+  {id = "p-lit-tab-raw", pat = "b\th", text = "B"},
+  {id = "p-lit-punct", pat = '(y)', text = "B"},
+  {id = "p-lit-brace", pat = '{z}', text = "B"},
+  {id = "p-lit-plus-q", pat = 'a*b + c?d', text = "B"},
+  {id = "p-lit-percent", pat = '%', text = ["50% off"]},
+  {id = "p-lit-unknown-y", pat = '\y', text = ["xyz"], unsupported = true},
+]
+
+[[group]]
+name = "dot-star"
+case = [
+  {id = "p-dot", pat = 'a.c', text = "B"},
+  {id = "p-dot-esc", pat = 'a\.b', text = "B"},
+  {id = "p-star", pat = 'fo*', text = "A"},
+  {id = "p-star-greedy", pat = 'o.*o', text = "A"},
+  {id = "p-star-first-literal", pat = '*b', text = "B"},
+  {id = "p-star-after-caret", pat = '^*', text = ["*star", "no"]},
+  {id = "p-star-after-group", pat = '\(*\)', text = "B"},
+  {id = "p-star-after-bar", pat = 'q\|*', text = "B"},
+  {id = "p-star-esc", pat = 'a\*b', text = "B"},
+  {id = "p-dot-star-empty", pat = 'x*', text = "E"},
+  {id = "p-empty-pattern-a", pat = 'a*', text = "E"},
+  {id = "p-dot-unicode", pat = '中.', text = "U"},
+  {id = "p-dot-emoji", pat = ' . ', text = "U"},
+]
+
+[[group]]
+name = "multi"
+case = [
+  {id = "p-plus", pat = 'a\+', text = "C"},
+  {id = "p-eq", pat = 'ab\=c', text = "C"},
+  {id = "p-q", pat = 'ab\?c', text = "C"},
+  {id = "p-brace-n", pat = 'a\{2}', text = "C"},
+  {id = "p-brace-nm", pat = 'a\{1,2}', text = "C"},
+  {id = "p-brace-n-", pat = 'a\{2,}', text = "E"},
+  {id = "p-brace--m", pat = 'a\{,2}', text = "E"},
+  {id = "p-brace-empty", pat = 'a\{}', text = "E"},
+  {id = "p-brace-lazy", pat = 'a\{-1,}', text = "E"},
+  {id = "p-brace-lazy-empty", pat = 'a\{-}', text = "E"},
+  {id = "p-brace-lazy-n", pat = 'a\{-2}', text = "E"},
+  {id = "p-brace-lazy-range", pat = '<.\{-}>', text = "C"},
+  {id = "p-brace-rev", pat = 'a\{3,1}', text = "E"},
+  {id = "p-brace-bs-close", pat = 'a\{2\}', text = "E"},
+  {id = "p-brace-class", pat = '\d\{4}', text = "C"},
+  {id = "p-brace-bad", pat = 'a\{x}', text = "E"},
+  {id = "p-brace-open", pat = 'a\{2', text = "E"},
+  {id = "p-plus-nothing", pat = '\+a', text = "E"},
+  {id = "p-eq-nothing", pat = '\=a', text = "E"},
+  {id = "p-star-star", pat = 'a**', text = "E"},
+  {id = "p-star-plus", pat = 'a*\+', text = "E"},
+  {id = "p-plus-group", pat = '\(ab\)\+', text = "C"},
+  {id = "p-star-on-bol", pat = 'x\|^\+', text = "E", unsupported = true},
+]
+
+[[group]]
+name = "anchors"
+case = [
+  {id = "p-bol", pat = '^o', text = "A"},
+  {id = "p-bol-empty", pat = '^', text = "A"},
+  {id = "p-eol", pat = 'e$', text = "A"},
+  {id = "p-eol-empty", pat = '$', text = "A"},
+  {id = "p-bol-mid-literal", pat = 'e^', text = "B"},
+  {id = "p-eol-mid-literal", pat = '$d', text = "B"},
+  {id = "p-bol-in-group", pat = '\(^o\)', text = "A"},
+  {id = "p-bol-after-bar", pat = 'baz\|^l', text = "A"},
+  {id = "p-eol-before-bar", pat = 'z$\|xx', text = "A"},
+  {id = "p-eol-before-close", pat = '\(e$\)', text = "A"},
+  {id = "p-eol-literal-then", pat = 'a$b', text = ["a$b"]},
+  {id = "p-bol-twice", pat = '^^', text = ["^x", "y"]},
+  {id = "p-bol-star-twice", pat = '^**', text = ["**x", "y"]},
+  {id = "p-nl-bol", pat = 'a\n^b', text = ["a", "b"], mode = "first"},
+  {id = "p-eol-before-c", pat = 'e$\c', text = "A"},
+  {id = "p-bol-after-c", pat = '\c^O', text = "A"},
+  {id = "p-bol-esc", pat = '\^', text = "B"},
+  {id = "p-eol-esc", pat = '\$', text = "B"},
+  {id = "p-empty-line", pat = '^$', text = "A"},
+  {id = "p-bol-after-amp", pat = '.*e\&^o', text = "A"},
+  {id = "p-under-bol", pat = 'x\|\_^o', text = "A"},
+  {id = "p-under-eol", pat = 'e\_$\|zz', text = "A"},
+]
+
+[[group]]
+name = "word"
+case = [
+  {id = "p-bow", pat = '\<foo', text = "B"},
+  {id = "p-eow", pat = 'foo\>', text = "B"},
+  {id = "p-word", pat = '\<foo\>', text = "B"},
+  {id = "p-bow-every", pat = '\<', text = "C"},
+  {id = "p-eow-every", pat = '\>', text = "C"},
+  {id = "p-bow-unicode", pat = '\<', text = "U"},
+  {id = "p-eow-unicode", pat = '\>', text = "U"},
+  {id = "p-bow-cjk-abc", pat = '\<abc', text = "U"},
+  {id = "p-word-cjk", pat = '\<\k\+\>', text = "U"},
+  {id = "p-word-accent", pat = '\<caf.\>', text = "U"},
+  {id = "p-bow-digit", pat = '\<\d', text = "C"},
+]
+
+[[group]]
+name = "classes"
+case = [
+  {id = "p-cls-a", pat = '\a\+', text = "U"},
+  {id = "p-cls-A", pat = '\A\+', text = "C"},
+  {id = "p-cls-d", pat = '\d\+', text = "C"},
+  {id = "p-cls-D", pat = '\D\+', text = "C"},
+  {id = "p-cls-w", pat = '\w\+', text = "C"},
+  {id = "p-cls-W", pat = '\W\+', text = "C"},
+  {id = "p-cls-s", pat = '\s\+', text = "B"},
+  {id = "p-cls-S", pat = '\S\+', text = "B"},
+  {id = "p-cls-h", pat = '\h\w*', text = "C"},
+  {id = "p-cls-H", pat = '\H', text = "C"},
+  {id = "p-cls-l", pat = '\l\+', text = "B"},
+  {id = "p-cls-L", pat = '\L\+', text = "B"},
+  {id = "p-cls-u", pat = '\u\+', text = "B"},
+  {id = "p-cls-U", pat = '\U\+', text = "B"},
+  {id = "p-cls-x", pat = '\x\+', text = "C"},
+  {id = "p-cls-X", pat = '\X\+', text = "C"},
+  {id = "p-cls-o", pat = '\o\+', text = "C"},
+  {id = "p-cls-O", pat = '\O\+', text = "C"},
+  {id = "p-cls-k", pat = '\k\+', text = "U"},
+  {id = "p-cls-K", pat = '\K\k*', text = "C"},
+  {id = "p-cls-i", pat = '\i\+', text = "U"},
+  {id = "p-cls-I", pat = '\I\i*', text = "C"},
+  {id = "p-cls-f", pat = '\f\+', text = "B"},
+  {id = "p-cls-F", pat = '\F\+', text = "B"},
+  {id = "p-cls-p", pat = '\p\+', text = "B"},
+  {id = "p-cls-P", pat = '\P\+', text = "C"},
+  {id = "p-cls-u-ic", pat = '\u\+', text = "B", ic = true},
+  {id = "p-cls-l-ic", pat = '\l', text = "B", ic = true},
+  {id = "p-cls-a-ic", pat = '\a\+', text = "U", ic = true},
+  {id = "p-cls-unicode-w", pat = '\w\+', text = "U"},
+  {id = "p-cls-unicode-s", pat = '\S\+', text = "U"},
+  {id = "p-esc-e", pat = '\e', text = ["a\u001bb"]},
+  {id = "p-esc-r", pat = '\r', text = ["a\rb"]},
+]
+
+[[group]]
+name = "collection"
+case = [
+  {id = "p-coll", pat = '[abc]', text = "C"},
+  {id = "p-coll-range", pat = '[a-c]\+', text = "C"},
+  {id = "p-coll-neg", pat = '[^a-z ]\+', text = "C"},
+  {id = "p-coll-close-first", pat = '[]x]', text = "B"},
+  {id = "p-coll-neg-close-first", pat = '[^]x]\+', text = "B"},
+  {id = "p-coll-dash-first", pat = '[-b]', text = "B"},
+  {id = "p-coll-dash-last", pat = '[b-]', text = "B"},
+  {id = "p-coll-caret-mid", pat = '[d^]', text = "B"},
+  {id = "p-coll-esc-close", pat = '[\]]', text = "B"},
+  {id = "p-coll-esc-bs", pat = '[\\]', text = "B"},
+  {id = "p-coll-esc-dash", pat = '[a\-c]', text = "B"},
+  {id = "p-coll-bs-other", pat = '[\z]', text = ['a\z'], unsupported = false},
+  {id = "p-coll-tab", pat = '[\t]', text = "B"},
+  {id = "p-coll-hex", pat = '[\x61-\x63]\+', text = "C"},
+  {id = "p-coll-hex-nodigits", pat = '[\xyz]', text = ['a\xyz']},
+  {id = "p-coll-dec", pat = '[\d97]', text = "C"},
+  {id = "p-coll-oct", pat = '[\o141]', text = "C"},
+  {id = "p-coll-u", pat = '[\u4e2d]', text = "U"},
+  {id = "p-coll-cjk-range", pat = '[一-龥]\+', text = "U"},
+  {id = "p-coll-unclosed", pat = '[ab', text = ["x[ab"], mode = "ml"},
+  {id = "p-coll-alpha", pat = '[[:alpha:]]\+', text = "U"},
+  {id = "p-coll-alnum", pat = '[[:alnum:]_]\+', text = "C"},
+  {id = "p-coll-upper", pat = '[[:upper:]]\+', text = "U"},
+  {id = "p-coll-lower", pat = '[[:lower:]]\+', text = "U"},
+  {id = "p-coll-upper-ic", pat = '[[:upper:]]\+', text = "B", ic = true},
+  {id = "p-coll-digit-x", pat = '[[:digit:]x]\+', text = "C"},
+  {id = "p-coll-punct", pat = '[[:punct:]]\+', text = "C"},
+  {id = "p-coll-space", pat = '[[:space:]]\+', text = "B"},
+  {id = "p-coll-neg-class", pat = '[^[:alpha:] ]\+', text = "C"},
+  {id = "p-coll-mixed-ic", pat = '[[:digit:]f]\+', text = "B", ic = true},
+  {id = "p-coll-neg-mixed-ic", pat = '[^[:digit:]o ]\+', text = "B", ic = true},
+  {id = "p-coll-ic", pat = '[a-f]\+', text = "B", ic = true},
+  {id = "p-coll-neg-ic", pat = '[^o]\+', text = "B", ic = true},
+  {id = "p-coll-rev-range", pat = '[z-a]', text = "C"},
+  {id = "p-coll-dot-literal", pat = '[.]', text = "B"},
+  {id = "p-coll-star-literal", pat = '[*?]', text = "B"},
+  {id = "p-coll-collating", pat = '[[.a.]]', text = "C"},
+  {id = "p-coll-equiv", pat = '[[=e=]]', text = "U", unsupported = true},
+  {id = "p-coll-bracket-literal", pat = '[[]', text = "B"},
+  {id = "p-coll-unknown-class", pat = '[[:nope:]]', text = "B"},
+  {id = "p-coll-nomagic", pat = '\M[ab]', text = "B"},
+  {id = "p-coll-nomagic-on", pat = '\M\[ab]', text = "C"},
+  {id = "p-coll-very", pat = '\v[a-c]+', text = "C"},
+]
+
+[[group]]
+name = "groups"
+case = [
+  {id = "p-grp", pat = '\(foo\) \(bar\)', text = "A"},
+  {id = "p-grp-nested", pat = '\(\(a\)\(b\)\)c', text = "C"},
+  {id = "p-grp-alt", pat = '\(one\|two\)', text = "A"},
+  {id = "p-grp-nc", pat = '\%(foo\|bar\)\(.\)', text = "A"},
+  {id = "p-grp-backref", pat = '\(a\+\) bbb \1', text = "C"},
+  {id = "p-grp-backref-unset", pat = '\(x\)\=a\1', text = "C"},
+  {id = "p-grp-9", pat = '\(a\)\(b\)\(c\)\(a\)\(b\)\(c\)\(a\)\(b\)\(c\)', text = "C"},
+  {id = "p-grp-10", pat = '\(a\)\(b\)\(c\)\(a\)\(b\)\(c\)\(a\)\(b\)\(c\)\(x\)', text = "C"},
+  {id = "p-grp-unmatched-open", pat = '\(a', text = "C"},
+  {id = "p-grp-unmatched-close", pat = 'a\)', text = "C"},
+  {id = "p-grp-unmatched-nc", pat = '\%(a', text = "C"},
+  {id = "p-grp-empty", pat = '\(\)a', text = "E"},
+  {id = "p-alt", pat = 'foo\|baz', text = "A"},
+  {id = "p-alt-first-wins", pat = 'ab\|abc', text = "C"},
+  {id = "p-alt-empty", pat = 'x\|', text = "E"},
+  {id = "p-concat-amp", pat = '.*bar\&foo', text = "A"},
+  {id = "p-concat-amp3", pat = '.*a\&.*b\&f', text = "A"},
+  {id = "p-grp-backref-before", pat = '\1\(a\)', text = "C"},
+]
+
+[[group]]
+name = "zs-ze"
+case = [
+  {id = "p-zs", pat = 'foo \zsbar', text = "A"},
+  {id = "p-ze", pat = 'foo\ze bar', text = "A"},
+  {id = "p-zs-ze", pat = 'f\zsoo\ze b', text = "A"},
+  {id = "p-zs-repeat", pat = 'a\zsa', text = "E"},
+  {id = "p-ze-repeat", pat = 'a\zea', text = "E"},
+  {id = "p-zs-start", pat = '^\s*\zs\S', text = "A"},
+  {id = "p-zs-empty", pat = 'a\zs', text = "E"},
+  {id = "p-ze-empty", pat = '\zea', text = "E"},
+  {id = "p-zs-alt", pat = 'b\zsa\|q', text = "A"},
+  {id = "p-zs-in-group", pat = '\(a\zsb\)', text = "C", unsupported = true},
+  {id = "p-zs-twice", pat = 'a\zsb\zsc', text = "C", unsupported = true},
+]
+
+[[group]]
+name = "look"
+case = [
+  {id = "p-la", pat = 'foo\( bar\)\@=', text = "B"},
+  {id = "p-nla", pat = 'foo\(bar\)\@!', text = "B"},
+  {id = "p-lb", pat = '\(bar\)\@<=foo', text = "B"},
+  {id = "p-nlb", pat = '\(bar\)\@<!foo', text = "B"},
+  {id = "p-lb-empty-iter", pat = '\(a\)\@<=', text = ["aa", "aaa", "ba"]},
+  {id = "p-atomic", pat = '\(a*\)\@>a', text = "E"},
+  {id = "p-lb-var", pat = '\(a\+\)\@<=b', text = "C", unsupported = true},
+  {id = "p-lb-count", pat = '\(a\)\@1<=b', text = "C", unsupported = true},
+  {id = "p-at-bad", pat = 'a\@x', text = "C"},
+  {id = "p-la-very", pat = '\vfoo(bar)@!', text = "B"},
+]
+
+[[group]]
+name = "magic"
+case = [
+  {id = "p-v-groups", pat = '\v(\w+) (\w+)', text = "A"},
+  {id = "p-v-alt", pat = '\vone|three', text = "A"},
+  {id = "p-v-brace", pat = '\va{2}', text = "C"},
+  {id = "p-v-plus-q", pat = '\vab?c+', text = "C"},
+  {id = "p-v-eq", pat = '\vab=c', text = "C"},
+  {id = "p-v-word", pat = '\v<foo>', text = "B"},
+  {id = "p-v-literal-lt", pat = '\v\<a\>', text = "C"},
+  {id = "p-v-dash-date", pat = '\v(\d{4})-(\d{2})-(\d{2})', text = "C"},
+  {id = "p-v-nc", pat = '\v%(foo|bar)(.)', text = "A"},
+  {id = "p-v-dollar-mid", pat = '\vo$|e', text = "A"},
+  {id = "p-v-caret", pat = '\v^\s+', text = "A"},
+  {id = "p-v-esc-paren", pat = '\v\(y\)', text = "B"},
+  {id = "p-v-amp", pat = '\v.*bar&foo', text = "A"},
+  {id = "p-v-punct-literal", pat = "\\v[a-z]+,|'|:|;|#|\"", text = "C"},
+  {id = "p-v-equal-literal", pat = '\v\=\=', text = "C"},
+  {id = "p-m-switch", pat = '\v(a)\m\(b\)', text = "C"},
+  {id = "p-M-star", pat = '\Ma*', text = "B"},
+  {id = "p-M-star-magic", pat = '\Mo\*', text = "B"},
+  {id = "p-M-dot", pat = '\Ma.b', text = "B"},
+  {id = "p-M-dot-magic", pat = '\Ma\.b', text = "B"},
+  {id = "p-V-all-literal", pat = '\Va*b + c?d', text = "B"},
+  {id = "p-V-dot-magic", pat = '\Va\.c', text = "B"},
+  {id = "p-V-caret-literal", pat = '\V^d', text = "B"},
+  {id = "p-V-bol", pat = '\V\^o', text = "A"},
+  {id = "p-V-eol", pat = '\Ve\$', text = "A"},
+  {id = "p-V-dollar-literal", pat = '\V$d', text = "B"},
+  {id = "p-V-group", pat = '\V\(a\)\.', text = "B"},
+  {id = "p-V-star-magic", pat = '\Vo\*', text = "B"},
+  {id = "p-nomagic-opt", pat = 'a.c', text = "B", magic = false},
+  {id = "p-nomagic-opt-star", pat = 'a*b', text = "B", magic = false},
+  {id = "p-nomagic-opt-dot-esc", pat = 'a\.c', text = "B", magic = false},
+  {id = "p-nomagic-opt-m", pat = '\ma.c', text = "B", magic = false},
+]
+
+[[group]]
+name = "case"
+case = [
+  {id = "p-case-default", pat = 'foo', text = "B"},
+  {id = "p-case-ic", pat = 'foo', text = "B", ic = true},
+  {id = "p-case-scs-lower", pat = 'foo', text = "B", ic = true, scs = true},
+  {id = "p-case-scs-upper", pat = 'Foo', text = "B", ic = true, scs = true},
+  {id = "p-case-scs-bs-upper", pat = '\Sfoo', text = "B", ic = true, scs = true},
+  {id = "p-case-scs-only", pat = 'Foo', text = "B", scs = true},
+  {id = "p-case-c", pat = '\cfoo', text = "B"},
+  {id = "p-case-c-end", pat = 'foo\c', text = "B"},
+  {id = "p-case-C", pat = '\Cfoo', text = "B", ic = true},
+  {id = "p-case-c-and-C", pat = '\cfoo\C', text = "B"},
+  {id = "p-case-C-and-c", pat = '\Cfoo\c', text = "B"},
+  {id = "p-case-unicode", pat = 'мир', text = "U", ic = true},
+  {id = "p-case-accent", pat = 'àéî', text = "U", ic = true},
+  {id = "p-case-sharp-s", pat = 'ß', text = "U", ic = true},
+  {id = "p-case-scs-unicode", pat = 'Мир', text = "U", ic = true, scs = true},
+]
+
+[[group]]
+name = "percent"
+case = [
+  {id = "p-pct-dec", pat = '\%d97', text = "C"},
+  {id = "p-pct-hex", pat = '\%x61\+', text = "C"},
+  {id = "p-pct-oct", pat = '\%o142', text = "C"},
+  {id = "p-pct-u", pat = '\%u4e2d', text = "U"},
+  {id = "p-pct-U", pat = '\%U0001f600', text = "U"},
+  {id = "p-pct-optseq", pat = 're\%[turn]', text = "C"},
+  {id = "p-pct-optseq-part", pat = 'ta\%[gxyz]', text = "C"},
+  {id = "p-pct-optseq-empty", pat = 'a\%[]', text = "C"},
+  {id = "p-pct-V", pat = '\%Vfoo', text = "A", unsupported = true},
+  {id = "p-pct-l", pat = '\%2lo', text = "A", unsupported = true},
+  {id = "p-pct-c", pat = '\%3co', text = "A", unsupported = true},
+  {id = "p-pct-bad", pat = '\%dx', text = "A"},
+]
+
+[[group]]
+name = "tilde"
+case = [
+  {id = "p-tilde", pat = 'a~c', text = ["xabcd"], prev = "b", mode = "ml"},
+  {id = "p-tilde-escaped", pat = 'a\~c', text = ["a~c"], prev = "b", mode = "ml"},
+  {id = "p-tilde-nomagic", pat = '\Ma~c', text = ["a~c"], prev = "b", mode = "ml"},
+  {id = "p-tilde-nomagic-on", pat = '\Ma\~c', text = ["abc"], prev = "b", mode = "ml"},
+  {id = "p-tilde-special", pat = 'x~', text = ["x.*y", "xy"], prev = ".*", mode = "ml"},
+  {id = "p-ml-groups", pat = '\(\w\+\)-\(\d\+\)', text = ["id foo-42 bar"], mode = "ml"},
+  {id = "p-ml-zs", pat = 'foo-\zs\d\+', text = ["id foo-42 bar"], mode = "ml"},
+]
+
+[[group]]
+name = "multiline"
+case = [
+  {id = "p-nl", pat = 'one\ntwo', text = "M", mode = "first"},
+  {id = "p-nl-empty-line", pat = 'two\n\n', text = "M", mode = "first"},
+  {id = "p-under-s", pat = 'two\_s\+three', text = "M", mode = "first"},
+  {id = "p-under-dot", pat = 'o\_.\{-}t', text = "M", mode = "first"},
+  {id = "p-under-coll", pat = 'e\_[a-z]*\nt', text = "M", mode = "first"},
+  {id = "p-neg-coll-no-nl", pat = 'one[^x]*two', text = "M", mode = "first"},
+  {id = "p-neg-class-no-nl", pat = 'one\S*two', text = "M", mode = "first"},
+  {id = "p-file-start", pat = '\%^o', text = "M", mode = "first"},
+  {id = "p-file-start-not", pat = '\%^t', text = "M", mode = "first"},
+  {id = "p-file-end", pat = 'e\%$', text = "M", mode = "first"},
+  {id = "p-under-bad", pat = '\_y', text = "M", mode = "first"},
+]
+
+[[group]]
+name = "hard"
+case = [
+  {id = "p-h-backref-ic", pat = '\(a\)\1', text = ["aA Aa aa"], ic = true},
+  {id = "p-h-zs-overlap", pat = '.\zs.', text = ["abcd", "abcde"]},
+  {id = "p-h-ze-overlap", pat = '.\ze.', text = ["abcd"]},
+  {id = "p-h-group-star", pat = '\(a*\)*b', text = ["aab b"]},
+  {id = "p-h-group-empty-ref", pat = '\(\)\1x', text = ["axb"]},
+  {id = "p-h-brace-zero", pat = 'ab\{0}c', text = ["ac abc"]},
+  {id = "p-h-brace-comma-only", pat = 'a\{,}', text = ["baab"]},
+  {id = "p-h-brace-space", pat = 'a\{1, 2}', text = ["aaa"]},
+  {id = "p-h-v-brace-literal", pat = '\v\{x\}', text = ["{x}"]},
+  {id = "p-h-v-optseq", pat = '\vfu%[nction]', text = ["fu fun function"]},
+  {id = "p-h-v-nc", pat = '\v%(a|b)+', text = ["abba c"]},
+  {id = "p-h-v-pct-u", pat = '\v%u4e2d', text = "U"},
+  {id = "p-h-v-unclosed-coll", pat = '\v[ab', text = ["x[ab"], mode = "ml"},
+  {id = "p-h-coll-two-classes", pat = '[[:alpha:][:digit:]]\+', text = "C"},
+  {id = "p-h-coll-class-range-ic", pat = '[[:upper:]a-c]\+', text = ["ABC abc DEF def"], ic = true},
+  {id = "p-h-coll-d-nodigits", pat = '[\d]', text = ['a\d1']},
+  {id = "p-h-coll-e", pat = '[\e]', text = ["a\u001bb"]},
+  {id = "p-h-coll-b", pat = '[\b]', text = ["a\bb"]},
+  {id = "p-h-coll-tilde", pat = '[~]', text = "B"},
+  {id = "p-h-coll-slash", pat = '[/]', text = "B"},
+  {id = "p-h-coll-neg-nl", pat = '[^\n]\+', text = "A"},
+  {id = "p-h-coll-only-dash", pat = '[-]', text = ["a-b"]},
+  {id = "p-h-coll-caret-only", pat = '[\^]', text = ["a^b"]},
+  {id = "p-h-coll-x-long", pat = '[\x414]', text = ["A4x"]},
+  {id = "p-h-pct-x-long", pat = '\%x414', text = ["A4x A"]},
+  {id = "p-h-bs-nonascii", pat = '\中', text = "U", unsupported = true},
+  {id = "p-h-c-in-group", pat = '\(f\cOO\)', text = "B"},
+  {id = "p-h-eol-c-bar", pat = 'o$\c\|q', text = ["foO", "x"]},
+  {id = "p-h-amp-zs", pat = '.*bar\&foo\zs.', text = "A"},
+  {id = "p-h-nomagic-v", pat = '\v(o)+', text = "A", magic = false},
+  {id = "p-h-star-after-nc", pat = '\%(*\)', text = ["a*b"]},
+  {id = "p-h-v-eq-literal", pat = '\va\=', text = ["a=b"]},
+  {id = "p-h-v-q", pat = '\vb?c', text = "C"},
+  {id = "p-h-combining-dot", pat = "caf.!", text = ["café! cafe!"], gap = "composing characters: . takes e + U+0301 as one character in Vim"},
+  {id = "p-h-combining-lit", pat = "cafe!", text = ["café! cafe!"]},
+  {id = "p-h-combining-lit2", pat = "café", text = ["café! cafe!"]},
+  {id = "p-h-combining-coll", pat = "caf[e]!", text = ["café! cafe!"], gap = "composing characters: [e] takes e + U+0301 as one character in Vim"},
+  {id = "p-h-combining-word", pat = '\<\k\+\>', text = ["café x"]},
+  {id = "p-h-wide-digits", pat = '\d\+', text = ["１２３ 123"]},
+  {id = "p-h-fullwidth-word", pat = '\<', text = "U"},
+  {id = "p-h-kelvin-ic", pat = 'k', text = ["K k K"], ic = true},
+  {id = "p-h-dotless-i-ic", pat = 'i', text = ["I ı İ i"], ic = true, gap = "ignorecase: Python folds i with ı and İ, Vim does not"},
+  {id = "p-h-greek-sigma-ic", pat = 'σ', text = ["Σ σ ς"], ic = true},
+  {id = "p-h-long-alt", pat = 'one\|two\|three\|four\|five', text = "M"},
+  {id = "p-h-lazy-group", pat = '\(a\{-1,}\)b', text = ["aaab"]},
+  {id = "p-h-atomic-v", pat = '\v(a+)@>b', text = ["aaab"]},
+  {id = "p-h-nl-last-line", pat = 'five\n', text = "M", mode = "first"},
+  {id = "p-h-eol-nl", pat = 'one$\ntwo', text = "M", mode = "first"},
+  {id = "p-h-under-neg", pat = 'e\_[^x]*f', text = "M", mode = "first"},
+  {id = "p-h-under-s-star", pat = 'three\_s*', text = ["three", "", "  x"], mode = "first"},
+  {id = "p-h-dot-not-nl", pat = 'one.two', text = "M", mode = "first"},
+  {id = "p-h-nl-caret-end", pat = 'five\n^', text = "M", mode = "first"},
+  {id = "p-h-nl-caret-empty", pat = 'two\n^$', text = "M", mode = "first"},
+  {id = "p-h-dollar-nl-last", pat = 'e$\n\%$', text = "M", mode = "first"},
+  {id = "p-h-file-end-joined", pat = 'e\n\=\%$', text = ["one", "five"], mode = "first"},
+  {id = "p-h-caret-nl-first", pat = '^\n', text = "M", mode = "first"},
+  {id = "p-h-under-s-end", pat = 'ive\_s\+', text = "M", mode = "first"},
+]
