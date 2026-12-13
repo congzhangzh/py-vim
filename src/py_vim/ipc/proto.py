@@ -12,11 +12,17 @@ Requests and answers:
                                        "eol": "LF"|"CRLF"}, "cmdline", "showcmd", "messages":
                                        [[text, kind], ...], "windows", "tabs"}
   {"cmd": "state", "text": true}    -> the same + "text": the buffer's lines
+  {"cmd": "state", "changes": true} -> the same + "changes": io.gutter's [first, last, kind]
+                                       (0-based lines); "banner" (follow's conflict: null or
+                                       {"path", "gone"}) and "swap_found" (a crashed
+                                       session's work: null or {"pid", "lines"}) always
   {"cmd": "timings"}                -> the app's Timings.as_dict()
   {"cmd": "keys", "keys": "ciwX<Esc>"}      Vim key notation (py_vim.keys.notation); a list
                                        of strings is joined. -> {"ok": true, "n": <tokens>}
   {"cmd": "keys", "text": "a<b"}    literal text, each character a key ("<" is no notation)
   {"cmd": "act", "name": "file.save", "kw": {...}}   a named action (Editor.act) -> {"ok": true}
+                                       follow.keep|take|compare and swap.recover|discard go
+                                       to io's Follower / Keeper (editor.follower, .swap)
   {"cmd": "resize", "cols": 100, "rows": 30} -> {"ok": true}
 Anything wrong -> {"error": "<what>"}; the app never stops for a bad request.
 `screen` and `state` asked after `keys`, `act` or `resize` wait for the next frame drawn, so a
@@ -49,7 +55,7 @@ def literal(text: str) -> str:
     return text.replace("<", "<lt>")
 
 
-def editor_state(editor, text: bool = False) -> dict:
+def editor_state(editor, text: bool = False, changes: bool = False) -> dict:
     """The state an agent checks, read from the Editor's FROZEN surface (interfaces §3)."""
     win = editor.win
     buf = win.buffer
@@ -73,6 +79,15 @@ def editor_state(editor, text: bool = False) -> dict:
             d["windows"] = len(wins)
     if text:
         d["text"] = list(buf.lines)
+    if changes:
+        from py_vim.io import gutter
+        d["changes"] = [list(m) for m in gutter.changes(buf)]
+    fol = getattr(editor, "follower", None)
+    c = fol.banner(buf) if fol is not None else None
+    d["banner"] = None if c is None else {"path": c.path, "gone": c.disk is None}
+    sw = getattr(editor, "swap", None)
+    f = sw.found(buf) if sw is not None else None
+    d["swap_found"] = None if f is None else {"pid": f.pid, "lines": len(f.lines)}
     return d
 
 
@@ -128,7 +143,8 @@ class Answerer:
         if cmd == "screen":
             return {"rows": [r.rstrip() for r in app.screen.text()]}
         if cmd == "state":
-            return editor_state(app.editor, text=bool(req.get("text")))
+            return editor_state(app.editor, text=bool(req.get("text")),
+                                changes=bool(req.get("changes")))
         if cmd == "timings":
             return app.timings.as_dict()
         if cmd == "keys":
@@ -151,7 +167,12 @@ class Answerer:
             name, kw = req.get("name"), req.get("kw") or {}
             if not isinstance(name, str) or not isinstance(kw, dict):
                 return {"error": "act: a name and a kw object"}
-            app.editor.act(name, **kw)
+            owner = {"follow": "follower", "swap": "swap"}.get(name.split(".")[0])
+            if owner is not None and getattr(app.editor, owner, None) is not None:
+                if not getattr(app.editor, owner).act(name):
+                    return {"error": f"act: {name}: nothing to answer"}
+            else:
+                app.editor.act(name, **kw)
             self._changed()
             return {"ok": True}
         if cmd == "resize":

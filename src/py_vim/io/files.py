@@ -179,7 +179,16 @@ def load(path: str):
     except FileNotFoundError:
         return _make_buffer([""], path=path)
     d = decode(data)
+    _opened[os.path.realpath(path)] = list(d.lines)    # the gutter's "as opened" (strings shared)
     return _make_buffer(d.lines, path=path, encoding=d.encoding, bom=d.bom, eol=d.eol)
+
+
+_opened: dict[str, list[str]] = {}
+
+
+def opened(path: str) -> list[str] | None:
+    """The lines load() read from path last (None if it never loaded it)."""
+    return _opened.get(os.path.realpath(path))
 
 
 # -- saving -------------------------------------------------------------------------------------
@@ -282,6 +291,22 @@ def _atomic(real: str, data: bytes, st: os.stat_result | None) -> None:
                 pass
 
 
+_written: dict[str, Stamp] = {}                 # realpath -> the stamp our last write left
+
+
+def written(path: str) -> Stamp | None:
+    """What our own last write to path left on disk (Follow: our save is no outside change)."""
+    return _written.get(os.path.realpath(path))
+
+
+def stamp(path: str) -> Stamp | None:
+    """The file's stamp now, None when it is not there."""
+    try:
+        return Stamp.of(os.stat(path))
+    except OSError:
+        return None
+
+
 def write_file(path: str, data: bytes, *, force: bool = False) -> Stamp:
     """Write bytes to path the way save() does; returns what the file looks like now."""
     real = os.path.realpath(path)
@@ -302,7 +327,9 @@ def write_file(path: str, data: bytes, *, force: bool = False) -> Stamp:
             if st is None:
                 raise
             _in_place(real, data)                # a folder we may not create files in
-    return Stamp.of(os.stat(real))
+    st_after = Stamp.of(os.stat(real))
+    _written[real] = st_after
+    return st_after
 
 
 def save(buffer, path: str | None = None, *, force: bool = False) -> Stamp:

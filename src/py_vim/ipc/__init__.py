@@ -385,10 +385,20 @@ def run_headless(app, server: Server, frame: float = 0.02,
     """A loop without a terminal: poll, step, sleep; until the app quits (`:q` through the
     channel) or `until` (monotonic) passes. For the mesh and the tests:
     `py-vim-ctl headless 80x24 [file]`."""
-    while until is None or time.monotonic() < until:
+    from py_vim.io.follow import Follower
+    from py_vim.io.swap import Keeper
+    ed = app.editor
+    follower = getattr(ed, "follower", None) or Follower(ed)
+    keeper = getattr(ed, "swap", None) or Keeper(ed)
+    try:
+        while until is None or time.monotonic() < until:
+            server.poll()
+            if app.state.quit:
+                break
+            follower.poll()
+            keeper.poll()
+            app.step(0)
+            time.sleep(frame)
         server.poll()
-        if app.state.quit:
-            break
-        app.step(0)
-        time.sleep(frame)
-    server.poll()
+    finally:
+        keeper.close()                    # a clean end: no swap left behind
