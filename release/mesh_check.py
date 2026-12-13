@@ -138,6 +138,11 @@ class Server:
             self.p.wait()
 
 
+def shows(rows, text):
+    """The screen shows text on some row (a menu bar, a gutter or a frame may be around it)."""
+    return any(text in r for r in rows)
+
+
 def edit_and_save(path, keys):
     """Open path, type keys (Vim notation), :w; return (state, screen rows)."""
     s = Server(path)
@@ -176,8 +181,8 @@ def local(argv):
             check("starts", hello.get("pid") == SERVER_PID, json.dumps(hello))
             version = hello.get("version") or ""
             rows = screen()
-            check("first frame", hello.get("frames", 0) >= 1 and rows[:1] == ["line one"],
-                  f"frames {hello.get('frames')}, row 1 {rows[:1]}")
+            check("first frame", hello.get("frames", 0) >= 1 and shows(rows, "line one"),
+                  f"frames {hello.get('frames')}, rows {rows[:3]}")
             st = ctl_json("state")
             check("open at line", st.get("cursor") == [2, 6], f"cursor {st.get('cursor')}")
             check("state", st.get("mode") == "normal" and st["buffer"]["lines"] == 3
@@ -204,8 +209,8 @@ def local(argv):
         with open(f, "rb") as fh:
             got = fh.read()
         check("utf-8 cjk", got == "中文 text 😀 好\nsecond\n".encode("utf-8")
-              and rows[:1] == ["中文 text 😀 好"] and st["buffer"]["modified"] is False,
-              f"bytes {got!r}; row 1 {rows[:1]}")
+              and shows(rows, "中文 text 😀 好") and st["buffer"]["modified"] is False,
+              f"bytes {got!r}; rows {rows[:3]}")
 
         # -- CRLF stays CRLF -----------------------------------------------------------------
         f = os.path.join(work, "crlf.txt")

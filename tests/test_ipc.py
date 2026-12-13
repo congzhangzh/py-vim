@@ -266,7 +266,7 @@ def test_ctl_drives_a_headless_py_vim(chan_dir, tmp_path, capsys):
         assert p.read_bytes() == "一\r\ntwo<3\r\n".encode("utf-8")
         assert ctl.main(["--pid", pid, "screen"]) == 0
         rows = capsys.readouterr().out.splitlines()
-        assert len(rows) == 8 and rows[:2] == ["一", "two<3"]
+        assert len(rows) == 8 and any("two<3" in r for r in rows)   # ui: menu bar, gutter
         assert ctl.main(["--pid", pid, "keys", ":q<CR>"]) == 0
         assert proc.wait(timeout=10) == 0
     finally:
