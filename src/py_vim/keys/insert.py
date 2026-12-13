@@ -84,7 +84,7 @@ class InsertMixin:
         if self.cursor.col > 0:
             line = self.lines[self.cursor.line]
             self.cursor = Pos(self.cursor.line, prev_col(line, min(self.cursor.col, len(line))))
-        if block is not None:
+        if block is not None and kind != "c":
             # a block insert leaves the cursor at the block's top-left
             first, _last, vcol, _append = block
             self.cursor = Pos(first, self._block_left)

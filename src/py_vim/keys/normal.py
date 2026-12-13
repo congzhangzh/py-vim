@@ -188,6 +188,8 @@ class NormalMixin:
             col = min(max(self.cursor.col, 0), last_col(s))
             if self.visual_mode and self.options.selection == "exclusive":
                 col = min(max(self.cursor.col, 0), len(s))
+            elif self.visual_mode == "v" and self.win.curswant == INF and s:
+                col = len(s)                 # v$: the line break is in the selection
         col = cluster_start(s, col)
         self.cursor = Pos(ln, col)
 
@@ -224,7 +226,10 @@ class NormalMixin:
         if k == op[-1] or (len(op) == 2 and k == op):
             last = self.cursor.line + n - 1
             if last >= len(self.lines):
-                raise self.error()
+                # past the end: up to the last line, unless it starts there (Vim)
+                if self.cursor.line == len(self.lines) - 1:
+                    raise self.error()
+                last = len(self.lines) - 1
             start = self.cursor if op == "y" else self._first_nonblank(self.cursor.line)
             region = Region("line", Pos(self.cursor.line, 0), Pos(last, 0), cursor=start)
             if op in ("d", "<", ">") or op[0] == "g":
@@ -419,6 +424,7 @@ class NormalMixin:
                 indent = s[:first_nonblank(s)]
             self.buf.replace(Pos(first, 0), Pos(last, len(self.lines[last])), indent)
             self.cursor = Pos(first, len(indent))
+            self._did_ai = bool(indent)
             yield from self._insert_session("c", 1)
             return
         if r.kind == "block":
@@ -885,7 +891,8 @@ def _m_search_next(reverse: bool):
         if not ed.last_pattern:
             raise ed.error("E35: No previous regular expression", "E35")
         forward = ed.last_dir_forward != reverse
-        return ed._search_motion(ed.last_pattern, ed.last_offset, forward, _n(count))
+        return ed._search_motion(ed.last_pattern, ed.last_offset, forward, _n(count),
+                                 typed=getattr(ed, "_last_typed", True))
     return fn
 
 
@@ -930,7 +937,8 @@ def _m_star(forward: bool, whole: bool):
         ed.registers.set("/", pat, "v")
         ed._history_add("/", pat)
         start = Pos(ed.cursor.line, a) if a <= c else ed.cursor
-        return ed._search_motion(pat, "", forward, _n(count), start=start)
+        ed._last_typed = False
+        return ed._search_motion(pat, "", forward, _n(count), start=start, typed=False)
     return fn
 
 
@@ -950,6 +958,7 @@ def _m_search(forward: bool):
         ed.last_pattern = pat
         ed.last_offset = off or ""
         ed.last_dir_forward = forward
+        ed._last_typed = True
         ed.registers.set("/", pat, "v")
         return ed._search_motion(pat, off or "", forward, _n(count))
     return fn
