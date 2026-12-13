@@ -280,7 +280,7 @@ def test_ctrl_c_is_a_key_and_ctrl_z_suspends_only_in_vim_modes():
 def test_paste_is_text_not_keys():
     a = app_with(["ab"])
     a.handle(Paste("x:q<CR>\n  y"))
-    assert a.editor.win.buffer.lines == ["x:q<CR>", "  yab"] and not a.state.quit
+    assert a.editor.win.buffer.lines == ["ax:q<CR>", "  yb"] and not a.state.quit   # like "*p (§7)
 
 
 def test_click_the_bars():

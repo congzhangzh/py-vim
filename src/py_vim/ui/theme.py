@@ -30,6 +30,8 @@ ROLES = (
     "status", "status_unsaved",                 # the clickable status, the unsaved dot
     "mode_normal", "mode_insert", "mode_visual", "mode_replace", "mode_cmdline", "mode_simple",
     "cmdline", "msg_error", "msg_warning", "showcmd",
+    "menu", "menu_key", "menu_title", "menu_sel", "menu_sel_hot", "menu_sel_key", "shadow",  # drop-downs
+    "ov_text", "ov_head", "ov_slogan", "ov_title", "ov_key",                               # the overview
 )
 
 
@@ -55,6 +57,12 @@ def _blue() -> dict[str, Style]:
         "mode_cmdline": Style(BLACK, YELLOW, bold=True), "mode_simple": Style(WHITE, BLUE, bold=True),
         "cmdline": Style(WHITE, page), "msg_error": Style(WHITE, RED, bold=True),
         "msg_warning": Style(YELLOW, page, bold=True), "showcmd": Style(GREY, page),
+        "menu": Style(BLACK, GREY), "menu_key": Style(DARKGREY, GREY), "menu_title": Style(BLACK, GREY, bold=True),
+        "menu_sel": Style(GREY, BLACK), "menu_sel_hot": Style(WHITE, BLACK, bold=True),
+        "menu_sel_key": Style(GREY, BLACK), "shadow": Style(DARKGREY, BLACK),
+        "ov_text": Style(GREY, page), "ov_head": Style(BLACK, GREY, bold=True),
+        "ov_slogan": Style(DARKGREY, GREY), "ov_title": Style(YELLOW, page, bold=True),
+        "ov_key": Style(LCYAN, page, bold=True),
     }
 
 
@@ -80,6 +88,11 @@ def _dark() -> dict[str, Style]:
         "mode_simple": Style(0x1C1C1C, 0xD0D0D0, bold=True),
         "cmdline": Style(fg, bg), "msg_error": Style(0xFFFFFF, 0xAF0000, bold=True),
         "msg_warning": Style(0xFFD75F, bg, bold=True), "showcmd": Style(0x8A8A8A, bg),
+        "menu": Style(fg, bar), "menu_key": Style(0x9E9E9E, bar), "menu_title": Style(0xFFFFFF, bar, bold=True),
+        "menu_sel": Style(0x1C1C1C, 0x87AFD7), "menu_sel_hot": Style(0x000000, 0x87AFD7, bold=True),
+        "menu_sel_key": Style(0x1C1C1C, 0x87AFD7), "shadow": Style(0x4E4E4E, 0x080808),
+        "ov_text": Style(fg, bg), "ov_head": Style(fg, bar, bold=True), "ov_slogan": Style(0x808080, bar),
+        "ov_title": Style(0xFFD75F, bg, bold=True), "ov_key": Style(0x87D7FF, bg, bold=True),
     }
 
 
@@ -105,6 +118,11 @@ def _light() -> dict[str, Style]:
         "mode_simple": Style(0xFFFFFF, 0x5F5F87, bold=True),
         "cmdline": Style(fg, bg), "msg_error": Style(0xFFFFFF, 0xD70000, bold=True),
         "msg_warning": Style(0xAF5F00, bg, bold=True), "showcmd": Style(0x6C6C6C, bg),
+        "menu": Style(fg, bar), "menu_key": Style(0x6C6C6C, bar), "menu_title": Style(0x000000, bar, bold=True),
+        "menu_sel": Style(0xFFFFFF, 0x005F87), "menu_sel_hot": Style(0xFFFFFF, 0x005F87, bold=True),
+        "menu_sel_key": Style(0xFFFFFF, 0x005F87), "shadow": Style(0x808080, 0x9E9E9E),
+        "ov_text": Style(fg, bg), "ov_head": Style(fg, bar, bold=True), "ov_slogan": Style(0x6C6C6C, bar),
+        "ov_title": Style(0xAF5F00, bg, bold=True), "ov_key": Style(0x005F87, bg, bold=True),
     }
 
 

@@ -192,6 +192,8 @@ class FakeEditor:
             return self._cmd_key(k)
         c, b = self.win.cursor, self.buf
         move = {"<Left>": (0, -1), "<Right>": (0, 1), "<Up>": (-1, 0), "<Down>": (1, 0)}
+        if k == "\x1a" and self.mode != "simple":
+            return self.requests.append("app.suspend")      # interfaces v2 §7
         if self.mode in ("insert", "simple", "replace"):
             if k in move:
                 dy, dx = move[k]
@@ -316,10 +318,15 @@ class FakeEditor:
                 if "=" in arg:
                     name, val = arg.split("=", 1)
                     self.options[name] = int(val) if val.isdigit() else val
-                elif arg.startswith("no"):
-                    self.options[arg[2:]] = False
                 else:
-                    self.options[{"nu": "number", "rnu": "relativenumber"}.get(arg, arg)] = True
+                    short = {"nu": "number", "rnu": "relativenumber"}
+                    if arg.endswith("!") or arg.startswith("inv"):
+                        name = short.get(arg.rstrip("!").removeprefix("inv"), arg.rstrip("!").removeprefix("inv"))
+                        self.options[name] = not self.options.get(name, False)
+                    elif arg.startswith("no"):
+                        self.options[short.get(arg[2:], arg[2:])] = False
+                    else:
+                        self.options[short.get(arg, arg)] = True
         elif cmd:
             self._msg(f"E492: Not an editor command: {cmd}", "error")
 
@@ -340,8 +347,10 @@ class FakeEditor:
                 self.requests.append("app.quit")
         elif name == "edit.paste_text":
             text = kw.get("text", "").replace("\r\n", "\n").replace("\r", "\n")
-            if self.mode == "normal":
+            if self.mode == "normal":                   # like "*p: after the cursor
+                c = self.win.cursor
                 self.mode = "insert"
+                self._move(c.line, c.col + (1 if self.buf.lines[c.line] else 0))
                 self._insert(text)
                 self.mode = "normal"
                 c = self.win.cursor
@@ -352,7 +361,35 @@ class FakeEditor:
             self._move(int(kw.get("line", 1)) - 1, 0)
         elif name in ("help.overview", "help.about", "app.suspend"):
             self.requests.append(name)
-        elif name.startswith("mouse.") and "pos" in kw:
+        elif name == "edit.select_all":
+            b = self.buf
+            self.mode, self.visual = "visual_line", (Pos(0, 0), Pos(len(b.lines) - 1, 0))
+            self.win.cursor = Pos(len(b.lines) - 1, 0)
+        elif name == "mouse.click":
+            if self.mode.startswith("visual"):
+                self.mode, self.visual = "normal", None
             p = kw["pos"]
             self._move(p.line, p.col)
+        elif name == "mouse.drag":
+            p = kw["pos"]
+            if not self.mode.startswith("visual"):
+                self.mode, self.visual = "visual", (self.win.cursor, self.win.cursor)
+            self._move(p.line, p.col, past_end=False)
+            self.visual = (self.visual[0], self.win.cursor)
+        elif name in ("mouse.select_word", "mouse.select_line"):
+            p = kw["pos"]
+            line = self.buf.lines[p.line]
+            if name == "mouse.select_line":
+                self.mode, self.visual = "visual_line", (Pos(p.line, 0), Pos(p.line, 0))
+                self.win.cursor = Pos(p.line, 0)
+                return
+            a = b_ = min(p.col, max(len(line) - 1, 0))
+            word = (lambda ch: ch.isalnum() or ch == "_") if line[a:a + 1].isalnum() or line[a:a + 1] == "_" \
+                else (lambda ch: not ch.isspace() and not (ch.isalnum() or ch == "_"))
+            while a > 0 and word(line[a - 1]):
+                a -= 1
+            while b_ + 1 < len(line) and word(line[b_ + 1]):
+                b_ += 1
+            self.mode, self.visual = "visual", (Pos(p.line, a), Pos(p.line, b_))
+            self.win.cursor = Pos(p.line, b_)
         # other actions: not in the stand-in
