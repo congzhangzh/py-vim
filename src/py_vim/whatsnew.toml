@@ -1,6 +1,20 @@
 # What's new, shown once per new version (docs/interfaces.v3.md §8). The RM writes it for each release:
 # one table per version, newest first; en required, zh/ja/fr optional. Plain words, from the user's side.
 
+["20261213.2"]
+en = [
+  "A key that fails at an edge (h at the start, k on the first line) just rings the bell; it showed an error before.",
+  "Windows and tabs: :sp :vs, the Ctrl-W keys, gt / gT; a click makes a window current.",
+  "Search uses Vim's patterns (\\v, \\<, \\zs and more) and Vim's offsets (/pat/e).",
+  "The first key after switching Simple / Vim mode goes to the new mode.",
+]
+zh = [
+  "在边缘失败的按键（行首按 h、第一行按 k）现在只是响铃；以前会显示错误。",
+  "窗口和标签页：:sp :vs、Ctrl-W 系列按键、gt / gT；点击即可切换到该窗口。",
+  "搜索使用 Vim 的模式（\\v、\\<、\\zs 等）和 Vim 的偏移（/pat/e）。",
+  "在简单模式和 Vim 模式之间切换后，第一个按键就进入新模式。",
+]
+
 ["20261213.1"]
 en = [
   "The first py-vim: Vim editing (motions, operators, text objects, Visual, registers, undo, ., macros, marks).",
