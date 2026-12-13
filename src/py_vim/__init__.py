@@ -29,5 +29,5 @@ def main(argv: list[str] | None = None) -> int:
     if "-h" in args or "--help" in args:
         print(USAGE, end="")
         return 0
-    print("py-vim: the editor is not built yet; see --help", file=sys.stderr)
-    return 2
+    from py_vim.ui.app import run
+    return run(args)
