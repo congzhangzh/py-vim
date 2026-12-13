@@ -125,13 +125,14 @@ def selftest(out: str | None = None) -> int:
     return 0
 
 
-def events(secs: float) -> int:
+def events(secs: float, keys: bool = False) -> int:
     """For a driver that plays the terminal: open, draw, print READY, then collect every event
     until q, Ctrl+C or `secs`, each also printed as it comes (EV <repr>); after close, one
-    line: EVENTS <json>."""
+    line: EVENTS <json>. keys: open as the editor does (signals=False): Ctrl+C, Ctrl+Z and
+    Ctrl+\\ come as keys; Ctrl+Z then suspends through Terminal.suspend(), Ctrl+C ends."""
     before = _modes()
     evs: list[str] = []
-    t = term.open()
+    t = term.open(signals=not keys)
     try:
         t.renderer.start()
         t.renderer.present(Screen(*t.input.size()))
@@ -146,7 +147,10 @@ def events(secs: float) -> int:
                 t.renderer.out.write(f"EV {e!r}\r\n".encode("utf-8"))   # the guarded stream
             if got:
                 t.renderer.out.flush()
-            if any(isinstance(e, Key) and e.key == "q" and not e.ctrl for e in got):
+            if keys and any(isinstance(e, Key) and e.key == "z" and e.ctrl for e in got):
+                t.suspend()
+            if any(isinstance(e, Key) and (e.key == "q" and not e.ctrl or keys and e.key == "c" and e.ctrl)
+                   for e in got):
                 break
     except KeyboardInterrupt:
         evs.append("KeyboardInterrupt")
@@ -164,5 +168,6 @@ if __name__ == "__main__":
     if "--selftest" in a:
         sys.exit(selftest(a[a.index("--out") + 1] if "--out" in a else None))
     if "--events" in a:
-        sys.exit(events(float(a[a.index("--events") + 1]) if len(a) > a.index("--events") + 1 else 8.0))
+        sys.exit(events(float(a[a.index("--events") + 1]) if len(a) > a.index("--events") + 1 else 8.0,
+                        keys="--keys" in a))
     sys.exit(interactive())

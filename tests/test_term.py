@@ -13,7 +13,7 @@ import pytest
 
 from py_vim.term import text
 from py_vim.term.caps import MODERN, PLAIN as PLAIN_CAPS, Caps
-from py_vim.term.input import Key, Mouse, VTParser
+from py_vim.term.input import Key, Mouse, Paste, VTParser
 from py_vim.term.render import DiffRenderer, FullRenderer, _c256, sgr
 from py_vim.term.screen import PLAIN, WIDE_TAIL, Screen, Style
 from py_vim.term.text import cluster_width, fit, graphemes, width
@@ -124,14 +124,17 @@ def test_parser_mouse_kitty_paste_replies():
                   "\x1b[200~rm -rf /\x1b[A\x1b[201~z"
                   "\x1b[?2026;2$y\x1b[?1u\x1bP>|ghostty 1.2\x1b\\\x1b[?62;22c")
     assert ev == [Mouse(9, 4, "press", 0), Mouse(9, 4, "release", 0), Mouse(0, 0, "wheel_down"),
-                  Mouse(2, 3, "press", 2), Key("c", ctrl=True), Key("esc"), Key("N"), Key("z")]
+                  Mouse(2, 3, "press", 2), Key("c", ctrl=True), Key("esc"), Key("N"),
+                  Paste("rm -rf /\x1b[A"), Key("z")]
     assert p.replies == [("decrpm", (2026, 2)), ("kitty", "1"), ("xtversion", "ghostty 1.2"),
                          ("da1", "62;22")]
 
 
 def test_parser_paste_split_end():
     ev, p = parse("\x1b[200~abc\x1b[20", "1~x")
-    assert ev == [Key("x")] and not p.paste
+    assert ev == [Paste("abc"), Key("x")] and not p.paste
+    ev, p = parse("\x1b[200~a", "b\x1b", "[201", "~")     # the text and its end in pieces
+    assert ev == [Paste("ab")] and not p.paste and not p.pasted
 
 
 def test_windows_key_records_modifier_press_is_no_nul():

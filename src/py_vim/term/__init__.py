@@ -8,7 +8,8 @@ the input source, the diff renderer and the queried caps, with a close() that re
 from __future__ import annotations
 
 
-def open(env=None, *, query: bool = True):  # noqa: A001 - term.open() as the brief names it
-    """The real terminal in raw mode: a Terminal with .input .renderer .caps .close()."""
+def open(env=None, *, query: bool = True, signals: bool = True):  # noqa: A001
+    """The real terminal in raw mode: a Terminal with .input .renderer .caps .suspend() .close().
+    signals=False (the editor): Ctrl+C, Ctrl+Z and Ctrl+\\ are keys, never signals."""
     from py_vim.term.tty import open as _open
-    return _open(env, query=query)
+    return _open(env, query=query, signals=signals)
