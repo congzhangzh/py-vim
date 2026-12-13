@@ -49,3 +49,10 @@ def test_main_runs_the_ui_headless(tmp_path):
     r = subprocess.run([sys.executable, "-m", "py_vim", "--screen", "40x6", str(f)],
                        capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert r.returncode == 0 and "hello" in r.stdout, r
+
+
+def test_whatsnew_parses_and_has_english():
+    import tomllib
+    from importlib.resources import files
+    d = tomllib.loads(files("py_vim").joinpath("whatsnew.toml").read_text(encoding="utf-8"))
+    assert d and all(v["en"] for v in d.values())
