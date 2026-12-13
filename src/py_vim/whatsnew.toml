@@ -1,6 +1,16 @@
 # What's new, shown once per new version (docs/interfaces.v3.md §8). The RM writes it for each release:
 # one table per version, newest first; en required, zh/ja/fr optional. Plain words, from the user's side.
 
+["20261213.3"]
+en = [
+  "The : command line: ranges, :s with Vim's flags and \\1 \\u \\r, :g / :v, :d :y :pu :m :t :j :> :< :normal :sort, :set.",
+  "Every one of the 643 Vim behaviour tests now matches real Vim.",
+]
+zh = [
+  "冒号命令行：范围、带 Vim 标志和 \\1 \\u \\r 的 :s、:g / :v、:d :y :pu :m :t :j :> :< :normal :sort、:set。",
+  "643 个 Vim 行为测试全部与真实的 Vim 一致。",
+]
+
 ["20261213.2"]
 en = [
   "A key that fails at an edge (h at the start, k on the first line) just rings the bell; it showed an error before.",
