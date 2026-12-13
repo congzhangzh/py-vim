@@ -12,7 +12,7 @@ Usage:
       each machine: this checkout's commit (`git archive` + scp + tar, SOURCE_COMMIT kept
       beside it) unpacked in ~/tmp/py-vim-mesh/<sha> there, then this script run there by the
       machine's own Python >= 3.14 with PYTHONPATH=src (py-vim has no dependencies: no install,
-      no network).
+      no network). The tree is removed after the run unless --keep.
       Machines are given on the command line only: no address lives in the repo.
 
 Checks (each on a fresh file in a temp folder, removed at the end):
@@ -253,7 +253,7 @@ def local(argv):
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5"]
 
 
-def remote(hosts, ref):
+def remote(hosts, ref, keep=False):
     repo = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
                           text=True, encoding="utf-8", check=True).stdout.strip()
     sha = subprocess.run(["git", "-C", repo, "rev-parse", ref], capture_output=True, text=True,
@@ -265,7 +265,7 @@ def remote(hosts, ref):
     try:
         for host in hosts:
             d = f"tmp/py-vim-mesh/{sha[:12]}"
-            r = _on_host(host, tar, d, sha)
+            r = _on_host(host, tar, d, sha, keep)
             print(json.dumps(r, ensure_ascii=True), flush=True)
             results.append(r)
             ok_all = ok_all and r.get("ok", False)
@@ -277,7 +277,7 @@ def remote(hosts, ref):
     return 0 if ok_all else 1
 
 
-def _on_host(host, tar, d, sha):
+def _on_host(host, tar, d, sha, keep=False):
     def run(cmd, timeout=600):
         return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=timeout)
@@ -300,6 +300,8 @@ def _on_host(host, tar, d, sha):
           '&& break; p=""; done; [ -n "$p" ] || { echo "no Python >= 3.14" >&2; exit 3; }; '
           'PYTHONPATH=src $p release/mesh_check.py $p -m py_vim')
     r = run([*SSH, "-n", host, go])
+    if not keep:                                 # clean as we go: one tree per commit otherwise
+        run([*SSH, "-n", host, f"rm -rf {d}; rmdir tmp/py-vim-mesh 2>/dev/null; true"], timeout=60)
     last = (r.stdout.strip().splitlines() or [""])[-1]
     try:
         got = json.loads(last)
@@ -314,17 +316,19 @@ def _on_host(host, tar, d, sha):
 
 def main():
     args = sys.argv[1:]
-    hosts, ref, rest = [], "HEAD", []
+    hosts, ref, rest, keep = [], "HEAD", [], False
     while args:
         a = args.pop(0)
         if a == "--ssh" and args:
             hosts.append(args.pop(0))
         elif a == "--ref" and args:
             ref = args.pop(0)
+        elif a == "--keep":
+            keep = True
         else:
             rest.append(a)
     if hosts:
-        return remote(hosts, ref)
+        return remote(hosts, ref, keep)
     return local(rest)
 
 

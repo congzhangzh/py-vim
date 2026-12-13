@@ -1,8 +1,8 @@
 """A py-vim with no terminal, served on its IPC channel: for the mesh over ssh and the tests.
 Owner: comp-io.
 
-`make_app(cols, rows, path)` gives ui's headless App once it is there
-(`py_vim.ui.app.headless(cols, rows, argv)`); until then io's MiniApp: the same surface as
+`make_app(cols, rows, arg)` gives ui's headless App when it is there
+(`py_vim.ui.app.headless(Args(screen=..., files=[...]))`), else io's MiniApp: the same surface as
 ui's App for the IPC (screen, timings, editor, feed_keys, handle, state.quit, step), over a
 MiniEditor that knows just enough Vim for io's own checks (move, insert, x, dd, o, :w :q :e!).
 MiniEditor is a stand-in, not the engine: it goes when engine's Editor and ui's App land.
@@ -52,7 +52,7 @@ class MiniEditor:
         self.cmdline_cursor = 0
         self.showcmd = ""
         self.messages: list[Message] = []
-        self.quit = False
+        self.requests: list[str] = []            # interfaces v2 §7: "app.quit" for the UI
         if path:
             self._info(self._file_info())
 
@@ -162,7 +162,7 @@ class MiniEditor:
             self.mode = "insert"
             self.win.cursor = (line, col)
         elif t == ":":
-            self.mode, self.cmdline, self.cmdline_cursor = "cmdline", "", 0
+            self.mode, self.cmdline, self.cmdline_cursor = "cmdline", ":", 1
 
     def _insert(self, t: str) -> None:
         line, col = self.win.cursor
@@ -189,15 +189,15 @@ class MiniEditor:
         if t == "\x1b":
             self.mode, self.cmdline = "normal", None
         elif t in ("\r", "\n"):
-            line, self.mode, self.cmdline = self.cmdline or "", "normal", None
+            line, self.mode, self.cmdline = (self.cmdline or ":")[1:], "normal", None
             self._ex(line)
         elif t in ("\x08", "\x7f"):
-            if not self.cmdline:
+            if (self.cmdline or ":") == ":":
                 self.mode, self.cmdline = "normal", None
             else:
                 self.cmdline = self.cmdline[:-1]
         elif len(t) == 1 and t.isprintable():
-            self.cmdline = (self.cmdline or "") + t
+            self.cmdline = (self.cmdline or ":") + t
         self.cmdline_cursor = len(self.cmdline or "")
 
     def _ex(self, line: str) -> None:
@@ -209,19 +209,19 @@ class MiniEditor:
             if cmd in ("w", "write", "wq", "x"):
                 if cmd == "x" and not self.buf.modified and self.buf.path \
                         and os.path.exists(self.buf.path):
-                    self.quit = True
+                    self.requests.append("app.quit")
                     return
                 files.save(self.buf, arg or None, force=bang)
                 st = os.stat(arg or self.buf.path)
                 self._info(f'"{arg or self.buf.path}" {len(self.buf.lines)}L, {st.st_size}B '
                            "written")
                 if cmd in ("wq", "x"):
-                    self.quit = True
+                    self.requests.append("app.quit")
             elif cmd in ("q", "quit"):
                 if self.buf.modified and not bang:
                     self._error("E37: No write since last change (add ! to override)")
                 else:
-                    self.quit = True
+                    self.requests.append("app.quit")
             elif cmd in ("e", "edit") and bang and not arg:
                 path = self.buf.path
                 self.win.buffer = files.load(path)
@@ -275,8 +275,10 @@ class MiniApp:
             self.dirty = True
 
     def step(self, timeout: float = 0) -> None:
-        if getattr(self.editor, "quit", False):
+        reqs = getattr(self.editor, "requests", [])
+        if "app.quit" in reqs:
             self.state.quit = True
+        reqs.clear()
         if not self.dirty:
             return
         t0 = time.perf_counter()
@@ -308,7 +310,7 @@ class MiniApp:
                   f"{'CRLF' if b.eol == chr(13) + chr(10) else 'LF'}")
         s.put(0, s.rows - 2, status)
         if ed.cmdline is not None:
-            s.put(0, s.rows - 1, ":" + ed.cmdline)
+            s.put(0, s.rows - 1, ed.cmdline)
         elif ed.messages:
             s.put(0, s.rows - 1, ed.messages[-1].text)
 
@@ -317,11 +319,11 @@ def make_app(cols: int, rows: int, arg: str | None = None):
     """ui's headless App when it is there, else io's MiniApp over a MiniEditor. ``arg`` is a
     command-line file argument, `file:line[:col]` allowed."""
     try:
-        from py_vim.ui.app import headless
+        from py_vim.ui.app import Args, headless
     except ImportError:
         pass
     else:
-        return headless(cols, rows, [arg] if arg else [])
+        return headless(Args(screen=f"{cols}x{rows}", files=[arg] if arg else []))
     from py_vim.io import location
     path, line, col = location.parse(arg) if arg else (None, None, None)
     ed = MiniEditor(path)
