@@ -37,3 +37,15 @@ def test_about_version_in_checkout():
     v = about.version()
     assert v == "dev" or (v.startswith(("dev ·", "2")) and "·" in v), v   # "dev": no commit to name
     assert about.SLOGAN.startswith(about.MOTTO + " · by CZ")
+
+
+def test_notation_modified_specials_spelled_as_vim():
+    assert parse("<M-lt><M-Bar><M-Bslash><C-S-Esc>") == ["<M-lt>", "<M-Bar>", "<M-Bslash>", "<C-S-Esc>"]
+
+
+def test_main_runs_the_ui_headless(tmp_path):
+    f = tmp_path / "a.txt"
+    f.write_text("hello\n", encoding="utf-8")
+    r = subprocess.run([sys.executable, "-m", "py_vim", "--screen", "40x6", str(f)],
+                       capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert r.returncode == 0 and "hello" in r.stdout, r

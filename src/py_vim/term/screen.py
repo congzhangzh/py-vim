@@ -41,6 +41,10 @@ def intern(style: Style) -> Style:
 class Screen:
     def __init__(self, cols: int, rows: int):
         self.cols, self.rows = cols, rows
+        # the terminal's own cursor after the frame (x, y), or None to hide it; an editor shows
+        # it, so the IME's candidate window opens where the text goes (py-vim, 2026-12-13)
+        self.cursor: tuple[int, int] | None = None
+        self.cursor_shape = "block"          # block | bar | underline (DECSCUSR, steady)
         self.chars: list[list[str]] = [[" "] * cols for _ in range(rows)]
         self.styles: list[list[Style]] = [[PLAIN] * cols for _ in range(rows)]
 

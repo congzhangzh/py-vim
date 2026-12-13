@@ -59,7 +59,8 @@ def _token(body: str) -> str | None:
     return f"<{'-'.join(order)}-{_CHAR_NAMES.get(base, base)}>"
 
 
-_CHAR_NAMES = {"\x1b": "Esc", "\r": "CR", "\t": "Tab", "\x08": "BS", " ": "Space", "\n": "NL"}
+_CHAR_NAMES = {"\x1b": "Esc", "\r": "CR", "\t": "Tab", "\x08": "BS", " ": "Space", "\n": "NL",
+               "<": "lt", "|": "Bar", "\\": "Bslash"}
 
 
 def parse(keys: str) -> list[str]:

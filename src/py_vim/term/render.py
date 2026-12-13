@@ -46,12 +46,28 @@ def _c256(r: int, g: int, b: int) -> int:
     return 16 + 36 * ci[0] + 6 * ci[1] + ci[2]
 
 
-_sgr_cache: dict[tuple[Style, bool], str] = {}
+# the 16 ANSI colours as the VGA showed them (the DOS Editor's own palette): 0-7, then bright 8-15
+VGA16 = (0x000000, 0xAA0000, 0x00AA00, 0xAA5500, 0x0000AA, 0xAA00AA, 0x00AAAA, 0xAAAAAA,
+         0x555555, 0xFF5555, 0x55FF55, 0xFFFF55, 0x5555FF, 0xFF55FF, 0x55FFFF, 0xFFFFFF)
+
+
+def _c16(c: int, n: int = 16) -> int:
+    """The nearest of the first n ANSI colours (n = 8 for a background: the Linux console and
+    the vt family have no bright backgrounds)."""
+    r, g, b = c >> 16 & 255, c >> 8 & 255, c & 255
+
+    def d(i: int) -> int:
+        v = VGA16[i]
+        return ((v >> 16) - r) ** 2 + ((v >> 8 & 255) - g) ** 2 + ((v & 255) - b) ** 2
+    return min(range(n), key=d)
+
+
+_sgr_cache: dict[tuple[Style, bool, bool], str] = {}
 
 
 def sgr(style: Style, caps: Caps) -> str:
     """The SGR that sets exactly this style (it starts from a reset)."""
-    key = (style, caps.truecolor)
+    key = (style, caps.truecolor, caps.ansi16)
     s = _sgr_cache.get(key)
     if s is not None:
         return s
@@ -66,7 +82,10 @@ def sgr(style: Style, caps: Caps) -> str:
         if c is None:
             continue
         r, g, b = c >> 16 & 255, c >> 8 & 255, c & 255
-        if caps.truecolor:
+        if caps.ansi16 and not caps.truecolor:
+            i = _c16(c, 16 if base == 38 else 8)
+            parts.append(str((base - 8 if i < 8 else base + 52) + i % 8))   # 30-37 90-97 / 40-47
+        elif caps.truecolor:
             parts.append(f"{base};2;{r};{g};{b}")
         else:
             parts.append(f"{base};5;{_c256(r, g, b)}")
@@ -77,7 +96,7 @@ def sgr(style: Style, caps: Caps) -> str:
 
 
 def _modes_on(caps: Caps, enable_2027: bool) -> str:
-    s = "\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1006h\x1b[?2004h"
+    s = "\x1b[?1049h\x1b[?25l\x1b[?1000h\x1b[?1002h\x1b[?1006h\x1b[?2004h"   # 1002: drags
     if caps.kitty_keyboard:
         s += "\x1b[>1u"        # push: disambiguate escape codes (real Ctrl/Alt keys)
     if enable_2027:
@@ -91,8 +110,10 @@ def _modes_off(caps: Caps, enable_2027: bool) -> str:
         s += "\x1b[?2027l"
     if caps.kitty_keyboard:
         s += "\x1b[<u"         # pop what we pushed
-    return s + "\x1b[?2004l\x1b[?1006l\x1b[?1000l\x1b[?25h\x1b[?1049l"
+    return s + "\x1b[?2004l\x1b[?1006l\x1b[?1002l\x1b[?1000l\x1b[?25h\x1b[?1049l"
 
+
+SHAPES = {"block": "\x1b[2 q", "underline": "\x1b[4 q", "bar": "\x1b[6 q"}
 
 GAP = 4  # unchanged cells between two changes rewritten rather than jumped (a CUF is 4-5 bytes)
 
@@ -106,19 +127,28 @@ class DiffRenderer:
         self._size = (0, 0)
         self._cy: int | None = None                   # the cursor, None when not known
         self._cx: int | None = None
+        self._shown = False                           # the cursor is visible (Screen.cursor)
+        self._shape: str | None = None                # the DECSCUSR shape set, None = never
 
     def start(self) -> None:
         if self.started:
             return
         self.started = True
         self.invalidate()
+        self._shown, self._shape = False, None        # start hides it; the shape is the terminal's
         self._write(_modes_on(self.caps, self.enable_2027))
 
     def stop(self) -> None:
         if not self.started:
             return
         self.started = False
-        self._write(_modes_off(self.caps, self.enable_2027))
+        reset = "\x1b[0 q" if self._shape is not None else ""   # the user's own cursor shape back
+        self._write(reset + _modes_off(self.caps, self.enable_2027))
+
+    def emit(self, data: str) -> int:
+        """Bytes that are not cells (OSC 52 for the clipboard, a title): written as they are,
+        after a frame. Returns the bytes written."""
+        return self._write(data) if data else 0
 
     def invalidate(self) -> None:
         """Forget what is on the terminal: the next present() repaints it all (after a
@@ -225,14 +255,43 @@ class DiffRenderer:
                     break                  # the rest of the row is the tail
             pchars[y] = nc[:]
             pstyles[y] = ns[:]
+        if buf:
+            if sgr(cur, caps) != "\x1b[0m":
+                buf.append("\x1b[0m")
+            if self._shown and not caps.sync_output:   # no cursor flying over the cells
+                buf.insert(0, "\x1b[?25l")
+                self._shown = False
+        buf += self._cursor(screen)
         if not buf:
             return 0
-        if sgr(cur, caps) != "\x1b[0m":
-            buf.append("\x1b[0m")
         if caps.sync_output:
             buf.insert(0, "\x1b[?2026h")
             buf.append("\x1b[?2026l")
         return self._write("".join(buf))
+
+    def _cursor(self, screen: Screen) -> list[str]:
+        """Put the terminal's cursor where the frame wants it (or hide it); nothing when it is
+        there already."""
+        want = screen.cursor
+        if want is not None and not (0 <= want[0] < screen.cols and 0 <= want[1] < screen.rows):
+            want = None
+        out: list[str] = []
+        if want is None:
+            if self._shown:
+                out.append("\x1b[?25l")
+                self._shown = False
+            return out
+        shape = screen.cursor_shape if screen.cursor_shape in SHAPES else "block"
+        if shape != self._shape:
+            out.append(SHAPES[shape])
+            self._shape = shape
+        x, y = want
+        out.append(self._move(y, x))
+        self._cy, self._cx = y, x
+        if not self._shown:
+            out.append("\x1b[?25h")
+            self._shown = True
+        return [s for s in out if s]
 
 
 class FullRenderer:

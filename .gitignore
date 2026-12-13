@@ -8,3 +8,4 @@ dist/
 *.so
 *.pyd
 src/py_vim/_build.py
+.claude/

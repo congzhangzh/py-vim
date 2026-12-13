@@ -13,6 +13,11 @@ call renderer.start(): the App owns start() and stop(); close() calls stop() aga
 
 Ctrl+C is KeyboardInterrupt on every OS: SIGINT on POSIX (installed if the start ignored it),
 and read() raises it when Ctrl+C arrives as a key (Windows always; the kitty keyboard protocol).
+
+py-vim's editor opens with `signals=False`: ISIG off as well, so Ctrl+C, Ctrl+Z and Ctrl+\\ are
+keys like any other (Vim's Ctrl+C cancels, Simple mode's Ctrl+Z undoes), read() never raises, and
+the app suspends itself with `Terminal.suspend()` when Ctrl+Z means "suspend". SIGTSTP from
+outside (`kill -TSTP`) still suspends and comes back the same way.
 """
 from __future__ import annotations
 
@@ -81,6 +86,15 @@ class Terminal:
     def __exit__(self, *exc) -> None:
         self.close()
 
+    def suspend(self) -> bool:
+        """Give the terminal back and stop (Ctrl+Z in Vim's modes); on SIGCONT take it again,
+        the next frame repainted whole. False where there is no job control (Windows)."""
+        fn = getattr(self._backend, "suspend", None)
+        if fn is None:
+            return False
+        fn()
+        return True
+
     def close(self) -> None:
         if self.closed:
             return
@@ -91,14 +105,15 @@ class Terminal:
             self._backend.restore()
 
 
-def open(env: dict[str, str] | None = None, *, query: bool = True) -> Terminal:  # noqa: A001
+def open(env: dict[str, str] | None = None, *, query: bool = True,  # noqa: A001
+         signals: bool = True) -> Terminal:
     env = os.environ if env is None else env
     base = detect(env)
     if os.name == "nt":
         from py_vim.term._win import WinBackend
         backend = WinBackend()
     else:
-        backend = PosixBackend()
+        backend = PosixBackend(signals=signals)
     backend.setup()
     replies: list[tuple[str, object]] = []
     leftover: list[Event] = []
@@ -110,7 +125,7 @@ def open(env: dict[str, str] | None = None, *, query: bool = True) -> Terminal: 
             caps, enable_2027 = caps_from_replies(base, replies)
         text.set_grapheme_mode(caps.grapheme_width or caps.name in ("kitty", "wezterm", "windows-terminal"))
         renderer = DiffRenderer(backend.out, caps, enable_2027=enable_2027)
-        source = TermInput(backend, leftover, rest)
+        source = TermInput(backend, leftover, rest, interrupt=signals)
     except BaseException:
         backend.restore()
         raise
@@ -144,8 +159,10 @@ def _query(backend) -> tuple[list[tuple[str, object]], list[Event], str]:
 class TermInput:
     """The InputSource of a real terminal (either OS: the backend gives text and the size)."""
 
-    def __init__(self, backend, leftover: list[Event] | None = None, rest: str = ""):
+    def __init__(self, backend, leftover: list[Event] | None = None, rest: str = "",
+                 interrupt: bool = True):
         self.b = backend
+        self.interrupt = interrupt      # Ctrl+C as a key raises KeyboardInterrupt (py-htop's way)
         self.parser = VTParser()
         self.queue: list[Event] = list(leftover or [])
         self.queue += self.parser.feed(rest)
@@ -195,7 +212,7 @@ class TermInput:
                 if self.parser.pending() and not was:
                     self._pending_since = time.monotonic()
         out, self.queue = self.queue, []
-        for ev in out:
+        for ev in out if self.interrupt else ():
             if isinstance(ev, Key) and ev.key == "c" and ev.ctrl and not ev.alt:
                 raise KeyboardInterrupt
         return out
@@ -231,7 +248,8 @@ class _GuardedOut:
 
 
 class PosixBackend:
-    def __init__(self):
+    def __init__(self, signals: bool = True):
+        self.signals = signals              # False: ISIG off, Ctrl+C / Ctrl+Z / Ctrl+\ are keys
         if not (os.isatty(sys.stdin.fileno()) and os.isatty(sys.stdout.fileno())):
             raise RuntimeError("py-vim needs a terminal (stdin and stdout are not one)")
         self.fd = sys.stdin.fileno()
@@ -259,7 +277,7 @@ class PosixBackend:
                     (signal.SIGHUP, self._on_term), (signal.SIGQUIT, self._on_term)]
         if signal.getsignal(signal.SIGTSTP) != signal.SIG_IGN:
             handlers.append((signal.SIGTSTP, self._on_tstp))
-        if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
+        if self.signals and signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
             handlers.append((signal.SIGINT, signal.default_int_handler))
         for sig, h in handlers:
             try:
@@ -274,6 +292,8 @@ class PosixBackend:
         a[1] &= ~termios.OPOST
         a[2] |= termios.CS8
         a[3] &= ~(termios.ECHO | termios.ICANON | termios.IEXTEN)   # ISIG kept: Ctrl+C, Ctrl+Z
+        if not self.signals:
+            a[3] &= ~termios.ISIG                                    # the editor: they are keys
         a[6][termios.VMIN], a[6][termios.VTIME] = 1, 0
         termios.tcsetattr(self.fd, termios.TCSADRAIN, a)
 
@@ -332,6 +352,11 @@ class PosixBackend:
         if not self._defer(self._suspend):
             self._suspend()
 
+    def suspend(self) -> None:
+        """The app's own Ctrl+Z (ISIG off): as SIGTSTP would, unless SIGTSTP is ignored."""
+        if signal.SIGTSTP in self._old_handlers:
+            self._suspend()
+
     def _suspend(self) -> None:
         """Ctrl+Z: give the terminal back, stop, and on SIGCONT take it again and repaint."""
         import termios
@@ -354,11 +379,18 @@ class PosixBackend:
         return r
 
     def size(self) -> tuple[int, int]:
+        """The window's size; a terminal that reports none (0x0: a pty nobody sized, a serial
+        line) gets $COLUMNS x $LINES, else 80x24, so the frame is never empty."""
         try:
             s = os.get_terminal_size(sys.stdout.fileno())
-            return s.columns, s.lines
+            cols, rows = s.columns, s.lines
         except OSError:
-            return 80, 24
+            cols = rows = 0
+
+        def env(name: str, default: int) -> int:
+            v = os.environ.get(name, "")
+            return int(v) if v.isdigit() and int(v) > 0 else default
+        return cols or env("COLUMNS", 80), rows or env("LINES", 24)
 
     def read_text(self, timeout: float) -> str:
         import select
