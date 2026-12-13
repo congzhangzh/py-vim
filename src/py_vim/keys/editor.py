@@ -23,6 +23,7 @@ from py_vim.core.undo import UndoTree
 from py_vim.keys.actions import ActionsMixin
 from py_vim.keys.commands import CommandsMixin
 from py_vim.keys.insert import InsertMixin
+from py_vim.keys.mappings import FROM_MAP, NOREMAP, MappingsMixin
 from py_vim.keys.normal import NormalMixin
 from py_vim.keys.options import Options
 from py_vim.keys.simple import SimpleMixin
@@ -76,7 +77,8 @@ class Dot:
     reg: str | None = None
 
 
-class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin, WindowsMixin):
+class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin, WindowsMixin,
+             MappingsMixin):
     def __init__(self, buffer: Buffer | None = None, options: Options | None = None) -> None:
         buf = buffer if buffer is not None else Buffer([""])
         self.options = options or Options()
@@ -114,7 +116,8 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
         self.last_macro: str | None = None
         self.last_insert = ""
         # the machine
-        self._typeahead: deque[tuple[str, bool]] = deque()
+        self._typeahead: deque[tuple[str, bool, int]] = deque()   # (key, typed, NOREMAP|FROM_MAP)
+        self._maps_init()
         self._machine_gen = self._machine()
         next(self._machine_gen)
         self._running = False
@@ -255,6 +258,30 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
         self.messages.append(Message(text, kind))
         del self.messages[:-200]
 
+    def undo(self, count: int = 1) -> None:
+        """``u`` (and ex's ``:undo``): with the cursor rules of Vim."""
+        tree = self.undotree()
+        for i in range(max(count, 1)):
+            p = tree.undo()
+            if p is None:
+                if i == 0:
+                    self.msg("Already at oldest change")
+                break
+            self.cursor = p
+        self._clamp()
+
+    def redo(self, count: int = 1) -> None:
+        """Ctrl-R (and ex's ``:redo``)."""
+        tree = self.undotree()
+        for i in range(max(count, 1)):
+            p = tree.redo()
+            if p is None:
+                if i == 0:
+                    self.msg("Already at newest change")
+                break
+            self.cursor = p
+        self._clamp()
+
     def error(self, text: str = "", code: str = "") -> EditorError:   # no text: a bell, as Vim
         return EditorError(text, code)
 
@@ -263,15 +290,15 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
         """Typed keys (tokens from ``notation.parse``; a str is parsed first)."""
         if isinstance(tokens, str):
             tokens = notation.parse(tokens)
-        self._typeahead.extend((t, True) for t in tokens)
+        self._typeahead.extend((t, True, 0) for t in tokens)
         self._run()
 
     def stuff(self, tokens: list[str], front: bool = True) -> None:
         """Keys that were not typed (a macro, ``.``, a mapping): run before the typeahead."""
         if front:
-            self._typeahead.extendleft((t, False) for t in reversed(tokens))
+            self._typeahead.extendleft((t, False, 0) for t in reversed(tokens))
         else:
-            self._typeahead.extend((t, False) for t in tokens)
+            self._typeahead.extend((t, False, 0) for t in tokens)
 
     def _run(self) -> None:
         if self._running:
@@ -279,25 +306,36 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
         self._running = True
         try:
             while self._typeahead:
-                tok, typed = self._typeahead.popleft()
-                if self.recording is not None and typed:
-                    self._rec_keys.append(tok)
+                if self._try_map():
+                    if self.pending_map:
+                        break             # wait for more keys, or map_timeout()
+                    continue
+                tok, flags = self._pop_key()
+                if not flags & FROM_MAP:
+                    self._map_depth = 0
                 self._machine_gen.send(tok)
         finally:
             self._running = False
+
+    def _pop_key(self) -> tuple[str, int]:
+        tok, typed, flags = self._typeahead.popleft()
+        if self.recording is not None and typed:
+            self._rec_keys.append(tok)      # a macro records what was typed, before mappings
+        return tok, flags
 
     def flush_untyped(self) -> None:
         """A failure: drop the keys a macro or ``.`` put in (Vim's flush on a beep)."""
         while self._typeahead and not self._typeahead[0][1]:
             self._typeahead.popleft()
 
-    def normal(self, keys: list[str] | str) -> None:
+    def normal(self, keys: list[str] | str, remap: bool = True) -> None:
         """Run keys as ``:normal`` does: in a machine of their own; whatever they leave
-        unfinished is ended (an insert is left, an operator dropped)."""
+        unfinished is ended (an insert is left, an operator dropped). ``remap=False`` is
+        ``:normal!`` (no mappings)."""
         if isinstance(keys, str):
             keys = notation.parse(keys)
-        saved = (self._typeahead, self._machine_gen, self._running)
-        self._typeahead = deque((t, True) for t in keys)
+        saved = (self._typeahead, self._machine_gen, self._running, self._keymode)
+        self._typeahead = deque((t, True, 0 if remap else NOREMAP) for t in keys)
         self._machine_gen = self._machine()
         next(self._machine_gen)
         self._running = False
@@ -306,10 +344,11 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
             for _ in range(3):
                 if self.mode == "normal" and not self._pending:
                     break
-                self._typeahead.append(("\x1b", True))
+                self._typeahead.append(("\x1b", True, NOREMAP))
                 self._run()
+            self.map_timeout()
         finally:
-            self._typeahead, self._machine_gen, self._running = saved
+            self._typeahead, self._machine_gen, self._running, self._keymode = saved
 
     # -- the machine ------------------------------------------------------------------------
     def _machine(self):
@@ -331,9 +370,13 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
         self._end_command(failed=True)
 
     # helpers the command code uses -------------------------------------------------------------
-    def _getkey(self):
-        """``k = yield from self._getkey()``: the next key, recorded for ``.``."""
+    def _getkey(self, mapmode: str | None = None, nozero: bool = False):
+        """``k = yield from self._getkey()``: the next key, recorded for ``.``. ``mapmode``
+        (n x o i c) says which mappings apply to it; None: a character argument, never mapped.
+        ``nozero``: a ``0`` that continues a count is not mapped."""
+        self._keymode, self._nozero = mapmode, nozero
         k = yield
+        self._keymode = None
         self._cmd_keys.append(k)
         return k
 

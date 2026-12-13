@@ -56,7 +56,8 @@ class NormalMixin:
         # the mode is decided when the first key arrives, not before: an act() between keys
         # (options.mode_toggle) may have switched it while the machine waited
         self._cmd_keys: list[str] = []
-        first = yield from self._getkey()
+        first = yield from self._getkey(None if self.mode == "simple" else
+                                        "x" if self.visual_mode else "n")
         if self.mode == "simple":
             yield from self._simple_command(first)
             return
@@ -106,7 +107,7 @@ class NormalMixin:
             if first is not None:
                 k, first = first, None
             else:
-                k = yield from self._getkey()
+                k = yield from self._getkey("x" if self.visual_mode else "n", nozero=bool(count))
             if k == '"':
                 r = yield from self._getkey()
                 if r not in _REGISTER_NAMES:
@@ -126,7 +127,7 @@ class NormalMixin:
         """A count after an operator: (count, next key)."""
         n = 0
         while True:
-            k = yield from self._getkey()
+            k = yield from self._getkey("o", nozero=bool(n))
             if k.isdigit() and (k != "0" or n):
                 n = n * 10 + int(k)
                 self._cmd_keys.pop()

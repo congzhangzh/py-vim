@@ -47,6 +47,7 @@ _DEFS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "tildeop": (False, ("top",)),
     "timeout": (True, ("to",)),
     "timeoutlen": (1000, ("tm",)),
+    "maxmapdepth": (1000, ("mmd",)),
     "undolevels": (1000, ("ul",)),
     "virtualedit": ("", ("ve",)),
     "whichwrap": ("b,s", ("ww",)),
