@@ -152,7 +152,8 @@ def _gJ(ed, count, reg):
 
 @cmd("\x01", "\x18")
 def _ctrl_a(ed, count, reg):
-    raise ed.error() if not ed._increment(_n(count)) else None
+    if not ed._increment(_n(count)):
+        raise ed.error()
 
 
 # put
@@ -574,7 +575,9 @@ class CommandsMixin:
         if motion == op[-1] or motion in ("c", "y") and op in ("c", "y"):
             last = self.cursor.line + n - 1
             if last >= len(self.lines):
-                raise self.error()
+                if self.cursor.line == len(self.lines) - 1:
+                    raise self.error()
+                last = len(self.lines) - 1
             start = self.cursor if op == "y" else self._first_nonblank(self.cursor.line)
             r = Region("line", Pos(self.cursor.line, 0), Pos(last, 0), cursor=start)
             yield from self._apply(op, r, n, reg, motion)
@@ -881,22 +884,47 @@ class CommandsMixin:
         execute(self, line)
 
     # -- search as a motion ---------------------------------------------------------------------------
-    def _search_motion(self, pat: str, off: str, forward: bool, count: int, start: Pos | None = None):
+    def _search_motion(self, pat: str, off: str, forward: bool, count: int, start: Pos | None = None,
+                       typed: bool = True):
         o = self.options
         try:
-            rx = S.compile_pattern(pat, ignorecase=o.ignorecase, smartcase=o.smartcase,
+            # 'smartcase' is for a typed / ? only, never * # (Vim)
+            rx = S.compile_pattern(pat, ignorecase=o.ignorecase, smartcase=o.smartcase and typed,
                                    magic=o.magic)
         except S.PatternError as e:
             raise self.error(str(e)) from None
         offset = S.Offset.parse(off)
         begin = start if start is not None else self.cursor
-        if offset.kind == "e" and forward:
-            begin = self.cursor
+        # an offset moves where the search starts (across lines), so the place it lands is
+        # past the cursor; stopped by the buffer's edge, a match right there counts
+        at_edge = False
+        if offset.given and offset.kind and offset.n:
+            cur = M.Cursor(self.lines, begin)
+            back = (offset.n > 0) == forward
+            for _ in range(abs(offset.n)):
+                if (cur.dec() if back else cur.inc()) == M.FAIL:
+                    at_edge = True
+                    break
+            begin = cur.pos
         try:
-            ms, me, wrapped = S.find(self.lines, rx, begin, forward, count, o.wrapscan)
-            # an "e" offset that would not move: look for the next match
-            if offset.kind == "e" and Pos(me.line, max(me.col - 1, 0)) == self.cursor and forward:
-                ms, me, wrapped = S.find(self.lines, rx, ms, forward, 1, o.wrapscan)
+            if offset.kind == "e":
+                # judged by its end: the first match whose last character is past the start
+                ms, me, wrapped = S.find(self.lines, rx, begin, forward, 1, o.wrapscan,
+                                         accept_at_cursor=forward)
+                guard = 0
+                while guard < 10000:
+                    last = Pos(me.line, max(me.col - 1, 0))
+                    if (last > begin) if forward else (last < begin):
+                        break
+                    ms, me, w2 = S.find(self.lines, rx, ms, forward, 1, o.wrapscan)
+                    wrapped = wrapped or w2
+                    guard += 1
+                for _ in range(count - 1):
+                    ms, me, w2 = S.find(self.lines, rx, ms, forward, 1, o.wrapscan)
+                    wrapped = wrapped or w2
+            else:
+                ms, me, wrapped = S.find(self.lines, rx, begin, forward, count, o.wrapscan,
+                                         accept_at_cursor=at_edge)
         except S.SearchError as e:
             raise self.error(str(e) + pat, e.code) from None
         if wrapped:
@@ -1071,6 +1099,8 @@ class CommandsMixin:
                 self._join(region.start.line, last, op == "J")
             elif op == "c" and mode == CTRL_V and region.kind == "block":
                 yield from self._op_change(region, reg, k)
+            elif op in ("<", ">") and region.kind == "block":
+                self._block_shift(region, op == ">", _n(count))
             elif op in ("<", ">"):
                 self._op_shift(region, op == ">", _n(count))
             else:
@@ -1248,6 +1278,30 @@ class CommandsMixin:
         self._op_delete_quiet(region)
         self._put(None, count, False, text_reg=saved)
 
+    def _block_shift(self, r: Region, right: bool, times: int) -> None:
+        """``>``/``<`` on a Visual block: white space added (taken) at the block's left edge."""
+        ts = self.options.tabstop
+        sw = (self.options.shiftwidth or ts) * times
+        for ln in range(r.start.line, r.end.line + 1):
+            s = self.lines[ln]
+            c0 = self._block_part(ln, r)[0]
+            if c0 >= len(s):
+                continue
+            e = c0
+            while e < len(s) and s[e] in " \t":
+                e += 1
+            if not right and e == c0:
+                continue
+            vs = M.screen_col(s, c0, ts)
+            ve = M.screen_col(s, e, ts)
+            width = (ve - vs) + sw if right else max(ve - vs - sw, 0)
+            if right and e >= len(s):
+                continue
+            ws = _fill(vs, vs + width, ts, self.options.expandtab)
+            if ws != s[c0:e]:
+                self.buf.replace(Pos(ln, c0), Pos(ln, e), ws)
+        self.cursor = Pos(r.start.line, self._block_part(r.start.line, r)[0])
+
     def _op_delete_quiet(self, region: Region) -> None:
         for ln in range(region.end.line, region.start.line - 1, -1):
             c0, c1, _ = self._block_part(ln, region)
@@ -1300,6 +1354,18 @@ def _find_number(line: str, col: int, hex_: bool, bin_: bool, octal: bool):
     if a > 0 and line[a - 1] == "-" and not (a > 1 and re.match(r"\w", line[a - 2])):
         a -= 1
     return a, b, "dec"
+
+
+def _fill(v0: int, v1: int, ts: int, expandtab: bool) -> str:
+    """White space from screen column v0 to v1: tabs where they fit (unless 'expandtab')."""
+    if expandtab:
+        return " " * (v1 - v0)
+    out = ""
+    v = v0
+    while (v // ts + 1) * ts <= v1:
+        out += "\t"
+        v = (v // ts + 1) * ts
+    return out + " " * (v1 - v)
 
 
 def _keys_to_text(keys: list[str]) -> str:
