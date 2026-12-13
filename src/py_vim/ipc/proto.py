@@ -53,10 +53,10 @@ def editor_state(editor, text: bool = False) -> dict:
     """The state an agent checks, read from the Editor's FROZEN surface (interfaces §3)."""
     win = editor.win
     buf = win.buffer
-    cur = win.cursor
+    line, col = _pos(win.cursor)
     d: dict[str, Any] = {
         "mode": editor.mode,
-        "cursor": [cur[0] + 1, cur[1] + 1],
+        "cursor": [line + 1, col + 1],
         "buffer": {"path": buf.path, "lines": len(buf.lines), "modified": bool(buf.modified),
                    "changedtick": buf.changedtick, "encoding": buf.encoding,
                    "bom": bool(buf.bom), "eol": "CRLF" if buf.eol == "\r\n" else "LF"},
@@ -74,6 +74,13 @@ def editor_state(editor, text: bool = False) -> dict:
     if text:
         d["text"] = list(buf.lines)
     return d
+
+
+def _pos(p) -> tuple[int, int]:
+    """(line, col) of a Pos: the engine's NamedTuple, a dataclass, or a plain tuple."""
+    if hasattr(p, "line"):
+        return p.line, p.col
+    return p[0], p[1]
 
 
 def _msg(m) -> list:

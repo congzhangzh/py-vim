@@ -238,7 +238,8 @@ def test_headless_opens_at_location(tmp_path):
     p = tmp_path / "f.txt"
     p.write_bytes(b"one\ntwo\nthree\n")
     app = make_headless(30, 6, f"{p}:3:2")
-    assert app.editor.win.cursor == (2, 1)
+    from py_vim.ipc.proto import _pos
+    assert _pos(app.editor.win.cursor) == (2, 1)
 
 
 def test_ctl_drives_a_headless_py_vim(chan_dir, tmp_path, capsys):
