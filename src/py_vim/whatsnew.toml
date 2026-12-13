@@ -1,6 +1,22 @@
 # What's new, shown once per new version (docs/interfaces.v3.md §8). The RM writes it for each release:
 # one table per version, newest first; en required, zh/ja/fr optional. Plain words, from the user's side.
 
+["20261213.4"]
+en = [
+  "Line numbers (:set nu, :set rnu, the View menu) no longer crash the editor; relative numbers show 0 on the cursor line, as Vim.",
+  "Syntax colours for hundreds of languages, on the visible lines only.",
+  "Splits and tabs on screen: click a window to focus it, drag a border to resize, a clickable tab line.",
+  "More : commands: :sp :vs :new :close :only, tabs, :e :ls :b :bn :bp :bd, :r and :! filters.",
+  "F12 shows what a frame costs. This box shows once per new version.",
+]
+zh = [
+  "行号（:set nu、:set rnu、视图菜单）不再导致编辑器崩溃；相对行号在光标行显示 0，与 Vim 一致。",
+  "数百种语言的语法颜色，只处理可见的行。",
+  "屏幕上的分屏和标签页：点击窗口即可切换，拖动边框调整大小，可点击的标签栏。",
+  "更多冒号命令：:sp :vs :new :close :only、标签页、:e :ls :b :bn :bp :bd、:r 和 :! 过滤。",
+  "F12 显示每一帧的开销。这个框每个新版本只显示一次。",
+]
+
 ["20261213.3"]
 en = [
   "The : command line: ranges, :s with Vim's flags and \\1 \\u \\r, :g / :v, :d :y :pu :m :t :j :> :< :normal :sort, :set.",
