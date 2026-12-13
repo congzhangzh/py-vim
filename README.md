@@ -22,13 +22,13 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 **2. Try it** without installing anything:
 
 ```sh
-uvx --from git+https://github.com/congzhangzh/py-vim@20261213.5 py-vim notes.md
+uvx --from git+https://github.com/congzhangzh/py-vim@20261213.6 py-vim notes.md
 ```
 
 **3. Install it**, for the commands `py-vim` and its short name `pvim` (plus `py-vim-ctl` for agents):
 
 ```sh
-uv tool install git+https://github.com/congzhangzh/py-vim@20261213.5
+uv tool install git+https://github.com/congzhangzh/py-vim@20261213.6
 pvim src/app.py:120:5          # open at line 120, column 5, as compilers and agents print it
 ```
 
@@ -60,12 +60,12 @@ Tips:
   F12 for what a frame costs. English, 中文, 日本語, Français.
 - **Files as they are:** their own encoding (UTF-8, GBK, UTF-16/32, Latin-1) and line endings, saved
   byte for byte and atomically; a save that would lose characters is refused.
-- **With agents:** `--ipc` + `py-vim-ctl` let an agent read the screen and the state and send keys;
+- **With agents:** when an agent changes a file you have open, py-vim shows the new text at once and
+  marks the changed lines in the gutter; with unsaved changes of yours, a banner asks: Alt+K keep mine,
+  Alt+T take theirs, Alt+C compare. Unsaved work is kept in a swap file and offered back after a crash
+  (Alt+R recover). `--ipc` + `py-vim-ctl` let an agent read the screen and the state and send keys;
   `py-vim f.py:42:5` opens where an agent points.
 
-Coming next: the editor reloads a file an agent changes (and asks first when you have unsaved changes),
-a gutter of what changed since git's HEAD, and recovery of unsaved work after a crash. The parts are
-built and tested; the live screen does not use them yet.
 
 Tested on real machines (Linux x64 and arm64, Windows x64) before each release, and on all five
 targets by CI. What differs from Vim on purpose is in [docs/differences.md](docs/differences.md).

@@ -1,6 +1,18 @@
 # What's new, shown once per new version (docs/interfaces.v3.md §8). The RM writes it for each release:
 # one table per version, newest first; en required, zh/ja/fr optional. Plain words, from the user's side.
 
+["20261213.6"]
+en = [
+  "Follows the disk: when an agent changes a file you have open, the new text shows at once and the gutter marks the changed lines.",
+  "With unsaved changes, a banner asks first: Alt+K keep mine, Alt+T take theirs, Alt+C compare.",
+  "Unsaved work is kept in a swap file; after a crash, Alt+R brings it back.",
+]
+zh = [
+  "跟随磁盘：智能体修改你打开的文件时，新内容立即显示，改动的行在标记栏中标出。",
+  "有未保存的修改时，横幅先询问：Alt+K 保留我的，Alt+T 采用对方的，Alt+C 对比。",
+  "未保存的内容保存在交换文件中；崩溃后按 Alt+R 恢复。",
+]
+
 ["20261213.5"]
 en = [
   "Coming next: reloading a file an agent changes, the change gutter, crash recovery (built; the live screen does not use them yet).",
