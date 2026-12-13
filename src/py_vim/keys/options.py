@@ -28,6 +28,7 @@ _DEFS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "modified": (False, ("mod",)),
     "nrformats": ("bin,octal,hex", ("nf",)),
     "number": (False, ("nu",)),
+    "numberwidth": (4, ("nuw",)),
     "relativenumber": (False, ("rnu",)),
     "report": (2, ()),
     "ruler": (False, ("ru",)),

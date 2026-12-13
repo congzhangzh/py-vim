@@ -45,6 +45,7 @@ set encoding=utf-8
 {set}
 call cursor({line}, 1)
 call setcursorcharpos({line}, {col})
+clearjumps
 call feedkeys("{keys}", "xt")
 let s:r = {{}}
 for s:n in ['"', '0', '1', '-'] + map(range(char2nr('a'), char2nr('z')), 'nr2char(v:val)')

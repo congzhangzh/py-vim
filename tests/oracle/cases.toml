@@ -813,3 +813,40 @@ case = [
   {id = "map-075", text = "T1", cursor = [1, 1], keys = ':omap d j<CR>dd'},
   {id = "map-076", text = "T1", cursor = [1, 1], keys = ':nmap x dd<CR>qqxq@q'},
 ]
+
+[[group]]
+# engine jump list (py-vim-comp-engine-g1, 2026-12-13): Ctrl-O / Ctrl-I / Tab with counts, the entries
+# a jump adds (an older one at the same place goes), Ctrl-O from the end, entries following edits, '' after Ctrl-O
+name = "engine-jumps"
+case = [
+  {id = "jmp-001", text = "T1", cursor = [1, 1], keys = 'G<C-o>'},
+  {id = "jmp-002", text = "T1", cursor = [1, 1], keys = 'Ggg<C-o>'},
+  {id = "jmp-003", text = "T1", cursor = [1, 1], keys = 'Ggg<C-o><C-o>'},
+  {id = "jmp-004", text = "T1", cursor = [1, 1], keys = 'Ggg<C-o><C-o><C-i>'},
+  {id = "jmp-005", text = "T1", cursor = [1, 1], keys = 'Ggg<C-o><C-o><Tab>'},
+  {id = "jmp-006", text = "T1", cursor = [1, 1], keys = '3G5G<C-o><C-o>'},
+  {id = "jmp-007", text = "T1", cursor = [1, 1], keys = '3G5G2<C-o>'},
+  {id = "jmp-008", text = "T1", cursor = [1, 1], keys = '3G5G2<C-o><C-i>'},
+  {id = "jmp-009", text = "T1", cursor = [1, 1], keys = '3G5G<C-o>x<C-o>'},
+  {id = "jmp-010", text = "T1", cursor = [1, 1], keys = "3G5G<C-o>''"},
+  {id = "jmp-011", text = "T1", cursor = [1, 1], keys = '3G5G<C-o>``'},
+  {id = "jmp-012", text = "T1", cursor = [1, 1], keys = '<C-o>'},
+  {id = "jmp-013", text = "T1", cursor = [1, 1], keys = '<C-i>'},
+  {id = "jmp-014", text = "T1", cursor = [1, 1], keys = 'G<C-o><C-i><C-i>'},
+  {id = "jmp-015", text = "T1", cursor = [1, 5], keys = '3Gll1G<C-o>'},
+  {id = "jmp-016", text = "T1", cursor = [1, 1], keys = '3G1Gdd<C-o>'},
+  {id = "jmp-017", text = "T1", cursor = [1, 1], keys = '5G1Gdd<C-o>'},
+  {id = "jmp-018", text = "T1", cursor = [1, 1], keys = '4G1G3dd<C-o>'},
+  {id = "jmp-019", text = "T1", cursor = [1, 1], keys = '3GOnew<Esc>1G<C-o>'},
+  {id = "jmp-020", text = "T1", cursor = [1, 1], keys = '/two<CR>/line<CR><C-o><C-o>'},
+  {id = "jmp-021", text = "T1", cursor = [1, 1], keys = '3G1G3G1G<C-o><C-o><C-o>'},
+  {id = "jmp-022", text = "T1", cursor = [1, 1], keys = '2G3G2G<C-o><C-o><C-o>'},
+  {id = "jmp-023", text = "T1", cursor = [1, 1], keys = "jjmaggjj'a<C-o>"},
+  {id = "jmp-024", text = "T1", cursor = [1, 1], keys = '%<C-o>'},
+  {id = "jmp-025", text = "T1", cursor = [1, 1], keys = '}}<C-o><C-o>'},
+  {id = "jmp-026", text = "T1", cursor = [1, 1], keys = '3G<C-o>dd<C-i>'},
+  {id = "jmp-027", text = "T1", cursor = [1, 1], keys = 'G<C-o>d<C-i>'},
+  {id = "jmp-028", text = "T1", cursor = [1, 1], keys = '5G1G<C-o><C-o><C-o><C-o><C-i><C-i>'},
+  {id = "jmp-029", text = "T1", cursor = [1, 1], keys = 'qa3G1Gq<C-o>'},
+  {id = "jmp-030", text = "T1", cursor = [1, 1], keys = '3G<C-o>:nmap <lt>Tab> x<CR><Tab>'},
+]

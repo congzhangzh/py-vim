@@ -62,6 +62,11 @@ class ActionsMixin:
     def act(self, name: str, **kw) -> None:
         """A named action (ACTIONS, OTHER_ACTIONS), from a menu, a button, a key or the mouse."""
         fn = _ACT.get(name)
+        # io's file watcher and swap keeper own their actions (io batch 2)
+        owner = {"follow": "follower", "swap": "swap"}.get(name.split(".")[0])
+        if fn is None and owner and getattr(self, owner, None) is not None:
+            getattr(self, owner).act(name)
+            return
         if fn is None:
             self.msg(t("msg.unknown_action", "Unknown action: {name}", name=name), "error")
             return
@@ -70,8 +75,9 @@ class ActionsMixin:
             self._clamp()
 
     # -- saving and quitting -----------------------------------------------------------------
-    def save(self, buf=None, path: str | None = None) -> bool:
-        """Write a buffer (io's atomic save when it is there). False with a message on failure."""
+    def save(self, buf=None, path: str | None = None, force: bool = False) -> bool:
+        """Write a buffer (io's atomic save when it is there); ``force`` is ``:w!`` (a read-only
+        file). False with a message on failure."""
         b = buf or self.buf
         target = path or b.path
         if not target:
@@ -79,11 +85,14 @@ class ActionsMixin:
             return False
         try:
             from py_vim.io import files  # type: ignore[attr-defined]
-            files.save(b, target)
+            files.save(b, target, force=force)
         except ImportError:
             _plain_save(b, target)
         except Exception as e:   # noqa: BLE001 - a failed write is a message, not a crash
-            self.msg(f"E212: Can't open file for writing: {e}", "error")
+            if type(e).__name__ == "SaveError" and getattr(e, "code", ""):
+                self.msg(str(e), "error")        # io's own E-number and wording (E513 E505 E502)
+            else:
+                self.msg(f"E212: Can't open file for writing: {e}", "error")
             return False
         b.path = b.path or target
         b.modified = False

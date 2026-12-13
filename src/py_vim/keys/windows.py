@@ -181,7 +181,17 @@ class WindowsMixin:
             cur = self.win
             for t in self.tabs:
                 for w in t.windows:
-                    if w is cur or w.buffer is not buf:
+                    if w.buffer is not buf:
+                        continue
+                    if w.jumps:
+                        # jump-list entries follow the text; one in deleted lines goes to the
+                        # first line after them (Vim)
+                        js = []
+                        for q in w.jumps:
+                            m = moved(q, ch, buf.lines)
+                            js.append(buf.clamp(m if m is not None else Pos(ch.start.line, q.col)))
+                        w.jumps = js
+                    if w is cur:
                         continue
                     p = moved(w.cursor, ch, buf.lines)
                     w.cursor = buf.clamp(p if p is not None else Pos(ch.start.line, 0))

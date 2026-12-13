@@ -54,7 +54,8 @@ class Window:
     height: int = 24
     width: int = 80
     curswant: float = 0          # the wanted screen column (inf: the end of the line)
-    jumps: list[Pos] = field(default_factory=list)
+    jumps: list[Pos] = field(default_factory=list)   # the jump list (Ctrl-O / Ctrl-I)
+    jumpidx: int = 0                                  # len(jumps): at its end
 
 
 @dataclass(eq=False)
@@ -205,7 +206,38 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
             return
         if name in "`'":
             name = "'"
+            self._jump_add(p)
         self.marks().set(name, p)
+
+    # -- the jump list (per window, as Vim) ------------------------------------------------------
+    def _jump_add(self, p: Pos, w: Window | None = None) -> None:
+        """A jump left ``p``: it goes to the end; an older entry at the same place goes away."""
+        w = w or self.win
+        p = Pos(*p)
+        w.jumps = [q for q in w.jumps if q != p][-99:] + [p]
+        w.jumpidx = len(w.jumps)
+
+    def jump_older(self, count: int = 1) -> None:
+        """Ctrl-O: back ``count`` entries; from the end, where the cursor is joins the list."""
+        w = self.win
+        if w.jumpidx >= len(w.jumps):
+            self._jump_add(self.cursor)
+            w.jumpidx = len(w.jumps) - 1
+        self._jump_to(w.jumpidx - max(count, 1))
+
+    def jump_newer(self, count: int = 1) -> None:
+        """Ctrl-I / Tab: forward ``count`` entries."""
+        self._jump_to(self.win.jumpidx + max(count, 1))
+
+    def _jump_to(self, i: int) -> None:
+        w = self.win
+        if not 0 <= i < len(w.jumps):
+            raise self.error()
+        self.marks().set("'", self.cursor)      # '' returns, but the list does not grow
+        w.jumpidx = i
+        self.cursor = self.buf.clamp(w.jumps[i])
+        self._clamp()
+        self._update_want()
 
     def undo_block(self):
         """``with editor.undo_block():`` makes the buffer changes inside one undo step (a reload

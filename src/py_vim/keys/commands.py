@@ -456,6 +456,18 @@ def _gT(ed, count, reg):
     ed._tab_next(count, back=True)
 
 
+@cmd("\x0f")
+def _ctrl_o(ed, count, reg):
+    ed._dot_ok = False
+    ed.jump_older(_n(count))
+
+
+@cmd("\t", "<Tab>")
+def _ctrl_i(ed, count, reg):
+    ed._dot_ok = False
+    ed.jump_newer(_n(count))
+
+
 @cmd("<F1>")
 def _f1(ed, count, reg):
     ed._dot_ok = False

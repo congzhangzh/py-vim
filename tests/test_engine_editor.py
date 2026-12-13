@@ -184,3 +184,63 @@ def test_mode_toggle_keeps_buffer_and_undo():
     assert e.mode == "normal" and e.lines == ["xabc"]
     e.feed("u")
     assert e.lines == ["abc"]
+
+
+# -- mappings: what the UI needs (the oracle covers the rest, group engine-maps) ---------------------
+def test_ambiguous_mapping_waits_for_the_timeout():
+    e = ed("abc")
+    e.map_command("nmap", False, "a x")
+    e.map_command("nmap", False, "ab dd")
+    e.feed("a")
+    assert e.pending_map and e.lines == ["abc"]       # waits: "ab" may follow
+    e.map_timeout()                                    # the UI calls it after 'timeoutlen'
+    assert not e.pending_map and e.lines == ["bc"]
+    e.feed("a")
+    e.feed("b")                                        # the second key arrives in time
+    assert e.lines == [""]
+
+
+def test_map_errors_and_listing():
+    e = ed("abc")
+    e.feed(":nunmap q<CR>")
+    assert e.messages[-1].text == "E31: No such mapping"
+    e.feed(":nnoremap <lt>leader>w dd<CR>:nmap \\<CR>")
+    assert e.messages[-1].text.split() == ["n", "\\w", "*", "dd"]
+    e.feed(":nnoremap <lt>unique> \\w x<CR>")
+    assert e.messages[-1].text.startswith("E227:")
+
+
+def test_no_mappings_in_simple_mode():
+    e = ed("abc")
+    e.map_command("map", False, "a x")
+    e.set_simple(True)
+    e.feed("a")
+    assert e.lines == ["aabc"]
+
+
+# -- io's requests ---------------------------------------------------------------------------------
+def test_numberwidth_option():
+    e = ed("a")
+    assert e.options.numberwidth == 4
+    e.feed(":set nu nuw=6<CR>")
+    assert e.options.nuw == 6 and e.options.number
+
+
+def test_io_actions_are_routed():
+    e = ed("a")
+    got = []
+
+    class Owner:
+        def act(self, name):
+            got.append(name)
+    e.follower, e.swap = Owner(), Owner()
+    e.act("follow.compare")
+    e.act("swap.discard")
+    assert got == ["follow.compare", "swap.discard"]
+
+
+def test_jump_list_follows_edits():
+    e = ed("a", "b", "c", "d")
+    e.feed("3G1G")
+    e.feed("dd<C-o>")
+    assert e.cursor == Pos(1, 0)          # the entry for line 3 moved up with its text

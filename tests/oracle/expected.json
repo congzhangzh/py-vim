@@ -4947,6 +4947,965 @@
     ]
    }
   },
+  "jmp-001": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "f7c184883c424804",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-002": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "a4507afacc043bf0",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-003": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "bf94417f527180a7",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-004": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "5ab0e32f0dff37aa",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-005": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "4880510050eaa56c",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-006": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "d86901cd7eeadd97",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-007": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "351c5ad34afd1e36",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-008": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "2e150ea2768644cf",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-009": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "388d758946ab8b75",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  ndented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "i",
+     "v"
+    ],
+    "-": [
+     "i",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-010": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "9dbc016d7911214a",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-011": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "a6a30012c0856c98",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-012": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "e91ed064d743d6b2",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-013": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "c682a0ffde61842e",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-014": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "282a202d2df88801",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-015": {
+   "cursor": [
+    3,
+    5
+   ],
+   "in": "391b947ebdd73ae9",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-016": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "8de69ac691471f57",
+   "lines": [
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\n",
+     "V"
+    ]
+   }
+  },
+  "jmp-017": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "0ed49183227a99d6",
+   "lines": [
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\n",
+     "V"
+    ]
+   }
+  },
+  "jmp-018": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "cf426b2fb2f8982b",
+   "lines": [
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "jmp-019": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "50ca64b6fdd93210",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "new",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-020": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "4daf813e585bcfaf",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-021": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "2602c7c690ec2d8b",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-022": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "b8a9f37448d0be67",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-023": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "6479352cf2aa8846",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-024": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "6c7180bf6b41a208",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-025": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "a1e6095249f499f4",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-026": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "594c441967d60e77",
+   "lines": [
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\n",
+     "V"
+    ]
+   }
+  },
+  "jmp-027": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "7643dd5ec719c8b3",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-028": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "85a79338936dbc56",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "jmp-029": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "b6a02f905bdbc6f1",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "3G1G",
+     "v"
+    ]
+   }
+  },
+  "jmp-030": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "18152172d8a4bbae",
+   "lines": [
+    "oo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "f",
+     "v"
+    ],
+    "-": [
+     "f",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
   "m-0": {
    "cursor": [
     3,
