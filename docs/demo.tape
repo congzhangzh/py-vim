@@ -65,7 +65,7 @@ Sleep 1s
 Type "py-vim --simple notes.md"
 Enter
 Sleep 2s
-Down 4
+Down 5
 Type "- done: the receipt adds up"
 Enter
 Sleep 800ms
