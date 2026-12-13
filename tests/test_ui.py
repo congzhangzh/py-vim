@@ -449,3 +449,78 @@ def test_unsized_terminal_falls_back(monkeypatch):
     assert b.size() == (132, 43)
     monkeypatch.setattr(os, "get_terminal_size", lambda fd: os.terminal_size((100, 30)))
     assert b.size() == (100, 30)
+
+
+# -- the stand-in never writes a file lossy (comp-io's mesh_check, 2026-12-13: GBK came back U+FFFD)
+def _standin_save(path) -> App:
+    """The stand-in Editor itself (make_editor picks the engine's once it is merged)."""
+    a = App(FakeEditor([Buffer.load(str(path))]), ScriptedInput(size=(80, 10)), None, MODERN)
+    a.feed_keys("A二<Esc>:w<CR>")
+    a.step()
+    return a
+
+
+@pytest.fixture
+def no_io(monkeypatch):
+    from py_vim.ui import fake
+    monkeypatch.setattr(fake, "_io_files", lambda: None)
+
+
+def test_standin_without_io_refuses_what_it_could_not_read_exactly(tmp_path, no_io):
+    p = tmp_path / "gbk.txt"
+    raw = "第一行\n".encode("gbk")
+    p.write_bytes(raw)
+    a = _standin_save(p)
+    assert p.read_bytes() == raw                              # nothing written
+    assert "E513" in rows(a)[8] and a.screen.styles[8][0] is a.theme["msg_error"]
+
+
+def test_standin_without_io_round_trips_utf16_bom_crlf(tmp_path, no_io):
+    p = tmp_path / "u16.txt"
+    p.write_bytes(b"\xff\xfe" + "第一行\r\nb\r\n".encode("utf-16-le"))
+    a = _standin_save(p)
+    assert p.read_bytes() == b"\xff\xfe" + "第一行二\r\nb\r\n".encode("utf-16-le")
+    assert rows(a)[9].endswith("UTF-16-LE BOM │ CRLF")
+
+
+@pytest.mark.parametrize("raw,want", [
+    ("第一行\n".encode("gbk"), "第一行二\n".encode("gbk")),
+    (b"\xff\xfe" + "a\r\nb\r\n".encode("utf-16-le"), b"\xff\xfe" + "a二\r\nb\r\n".encode("utf-16-le")),
+])
+def test_standin_with_io_keeps_every_byte(tmp_path, raw, want):
+    pytest.importorskip("py_vim.io.files")
+    p = tmp_path / "f.txt"
+    p.write_bytes(raw)
+    a = _standin_save(p)
+    assert p.read_bytes() == want and not a.editor.win.buffer.modified, rows(a)[8]
+
+
+def test_standin_shows_io_errors(tmp_path, monkeypatch):
+    import types
+    from py_vim.ui import fake
+    calls = []
+
+    class SaveError(OSError):
+        def __init__(self, code, text):
+            super().__init__(f"{code}: {text}")
+            self.code, self.text = code, text
+
+    def decode(data):
+        calls.append(("decode", data))
+        return types.SimpleNamespace(lines=[data.decode("gbk")], encoding="gbk", bom=False, eol="\n")
+
+    def encode(lines, encoding, bom, eol):
+        calls.append(("encode", lines[:], encoding, bom, eol))
+        return "".join(l + eol for l in lines).encode(encoding)
+
+    def write_file(path, data, force=False):
+        calls.append(("write", data))
+        raise SaveError("E505", f"\"{path}\" is read-only (add ! to override)")
+    files = types.SimpleNamespace(decode=decode, encode=encode, write_file=write_file, SaveError=SaveError)
+    monkeypatch.setattr(fake, "_io_files", lambda: files)
+    p = tmp_path / "x.txt"
+    p.write_bytes("第一行".encode("gbk"))
+    a = _standin_save(p)
+    assert calls == [("decode", "第一行".encode("gbk")), ("encode", ["第一行二"], "gbk", False, "\n"),
+                     ("write", "第一行二\n".encode("gbk"))]
+    assert "E505" in rows(a)[8] and "GBK" in rows(a)[9] and a.editor.win.buffer.modified
