@@ -34,7 +34,13 @@ class Resize:
     rows: int
 
 
-Event = Key | Mouse | Resize
+@dataclass(slots=True, frozen=True)
+class Paste:
+    text: str           # what the terminal sent between bracketed-paste marks, as it came
+                        # (py-vim inserts it as text: never as keys, never auto-indented)
+
+
+Event = Key | Mouse | Resize | Paste
 
 
 class InputSource(Protocol):
@@ -108,11 +114,12 @@ class VTParser:
     an unfinished sequence for the next feed; flush() (after the Esc timeout) takes what is
     left as typed: a lone Esc is the Esc key. Terminal replies (DECRPM, DA1, the kitty
     keyboard flags, XTVERSION) are collected in `replies`, never returned as keys; bracketed
-    paste is swallowed whole."""
+    paste comes whole as one Paste event (py-htop dropped it; an editor inserts it)."""
 
     def __init__(self) -> None:
         self.buf = ""
         self.paste = False
+        self.pasted: list[str] = []    # the paste so far, while its end marker has not come
         self.replies: list[tuple[str, object]] = []
 
     def pending(self) -> bool:
@@ -135,11 +142,15 @@ class VTParser:
         while i < n:
             if self.paste:
                 j = s.find(PASTE_END, i)
-                if j < 0:   # drop the pasted text; keep what could start the end marker
+                if j < 0:   # keep the text so far; hold back what could start the end marker
                     keep = next((m for m in range(min(n - i, len(PASTE_END) - 1), 0, -1)
                                  if PASTE_END.startswith(s[n - m:])), 0)
+                    self.pasted.append(s[i:n - keep])
                     i = n - keep
                     break
+                self.pasted.append(s[i:j])
+                out.append(Paste("".join(self.pasted)))
+                self.pasted = []
                 i = j + len(PASTE_END)
                 self.paste = False
                 continue

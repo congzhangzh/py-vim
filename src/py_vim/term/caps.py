@@ -20,10 +20,13 @@ class Caps:
     grapheme_width: bool = False # DEC mode 2027: the terminal measures grapheme clusters
     osc8_links: bool = False
     name: str = "unknown"        # for the debug overlay
+    ansi16: bool = False         # only the 16 ANSI colours (the Linux console, xterm-16color, vt*):
+                                 # every colour goes to the nearest of them (py-vim, 2026-12-13)
 
 
 MODERN = Caps(True, True, True, True, True, True, "modern")
 PLAIN = Caps(name="plain")
+ANSI16 = Caps(name="ansi16", ansi16=True)
 
 
 def detect(env: dict[str, str] | None = None) -> Caps:
@@ -36,6 +39,11 @@ def detect(env: dict[str, str] | None = None) -> Caps:
         return PLAIN
     if env.get("PY_VIM_CAPS") == "modern":
         return MODERN
+    colors = env.get("PY_VIM_COLORS", "")
+    if colors == "16":
+        return ANSI16
+    if colors in ("24", "24bit", "truecolor"):
+        return Caps(truecolor=True, name="truecolor")
     for marker, name in (("ghostty", "ghostty"), ("wezterm", "wezterm"), ("kitty", "kitty")):
         if marker in prog or marker in term:
             return Caps(True, True, True, True, name != "wezterm", True, name)
@@ -45,4 +53,7 @@ def detect(env: dict[str, str] | None = None) -> Caps:
         return Caps(True, False, True, False, False, False, "pys")
     if env.get("COLORTERM", "").lower() in ("truecolor", "24bit"):
         return Caps(truecolor=True, name="truecolor")
+    if colors != "256" and (term in ("linux", "ansi", "cons25", "xterm-16color", "xterm-color")
+                            or term.startswith(("vt1", "vt2"))):
+        return ANSI16
     return PLAIN
