@@ -37,7 +37,8 @@ class State:
     show_menu: bool = True       # the menu bar (View -> Menu bar, batch 2)
     show_motto: bool = True      # the motto in the bottom bar's blank space
     overlay: str | None = None   # "overview" "about" ("whats_new" in batch 3), None: the editor
-    debug: bool = False          # the debug overlay (batch 3)
+    debug: bool = False          # the debug overlay (F12, --debug)
+    syntax: bool = True          # syntax colours (Options menu)
     menu: str | None = None      # the open drop-down: file edit search view options help context
     menu_sel: int = 0            # its highlighted entry
     menu_at: tuple[int, int] = (0, 0)   # where the right-click menu opened
@@ -84,8 +85,14 @@ class App:
         self._dirty = True
         self._signs: tuple[object, int, dict[int, str]] | None = None
         self._t0 = time.perf_counter()
+        self._hl: dict[int, tuple] = {}         # id(buffer) -> (buffer, path, Highlighter | None)
+        self._syntax_due = False
         self._click = (0.0, -1, -1, 0)           # the last press: time, x, y, how many in a row
         self._drag: tuple | None = None          # ("text", win) or ("thumb", win, grab row)
+        # the split sizes the user chose (a drag, Ctrl-W + - < > _ |): {(window, "h"|"w"): cells};
+        # a child of a split is keyed by its first window (ui/layout.py)
+        self.sizes: dict[tuple, int] = {}
+        self.whatsnew_check = False             # run() sets it: the box once per new version
 
     # -- input ---------------------------------------------------------------------------
     def handle(self, ev) -> None:
@@ -103,7 +110,7 @@ class App:
         self._requests()
 
     def _key(self, k: Key) -> None:
-        from py_vim.ui import keys, menus
+        from py_vim.ui import keys
         self.timings.key()
         st = self.state
         if st.overlay is not None:
@@ -168,14 +175,19 @@ class App:
                     self.scroll(win, win.top + (3 if m.kind == "wheel_down" else -3), h)
             return
         if m.kind == "release":
-            self._drag = None
+            d, self._drag = self._drag, None
+            if d is not None and d[0] == "border" and d[2] is not None and d[2] is not self.editor.win:
+                self._mouse_act("mouse.click", d[2], pos=d[2].cursor)   # a click on its title
             return
         if m.kind == "move":
             return self._drag_to(m)
         if m.kind != "press":
             return
         if m.button == 2:                                   # the right-click menu
-            if m.y in lay.get("rowmap", {}):
+            if self._win_at(m.x, m.y) is not None:
+                hit = self.pos_at(m.x, m.y)
+                if hit is not None and hit[0] is not self.editor.win:   # in another window: there
+                    self._mouse_act("mouse.click", hit[0], pos=hit[1])
                 st.menu, st.menu_at = "context", (m.x, m.y)
                 from py_vim.ui import menus
                 st.menu_sel = menus.first(menus.items(self, "context"))
@@ -191,6 +203,24 @@ class App:
         for x0, x1, y, target in lay.get("buttons", []) + lay.get("status", []):
             if y == m.y and x0 <= m.x < x1:
                 return self.run_target(target)
+        tabs = lay.get("tabs", [])
+        if tabs and m.y == self._tabline_y():
+            for x0, x1, i in tabs:
+                if x0 <= m.x < x1:
+                    return self.act("tab.select", index=i)
+            return
+        title = next((win for tx, ty, tw, win in lay.get("titles", [])
+                      if m.y == ty and tx <= m.x < tx + tw), None)
+        for b in lay.get("borders", []):
+            if (b.kind == "h" and m.y == b.y and b.x <= m.x < b.x + b.length) or (
+                    b.kind == "v" and m.x == b.x and b.y <= m.y < b.y + b.length):
+                self._drag = ("border", b, title)          # unmoved at release: focus the title's
+                return
+        for tx, ty, tw, win in lay.get("titles", []):        # a window's title: focus it
+            if m.y == ty and tx <= m.x < tx + tw:
+                if win is not self.editor.win:
+                    self._mouse_act("mouse.click", win, pos=win.cursor)
+                return
         for sx, sy, h, pos, size, win in lay.get("scrollbars", []):
             if m.x == sx and sy <= m.y < sy + h:
                 return self._scrollbar_press(m.y - sy, h, pos, size, win)
@@ -203,7 +233,34 @@ class App:
         n = n % 3 + 1 if now - t0 < DOUBLE_CLICK and abs(m.x - x0) <= 1 and m.y == y0 else 1
         self._click = (now, m.x, m.y, n)
         self._drag = ("text", win)
-        self.act(("mouse.click", "mouse.select_word", "mouse.select_line")[n - 1], pos=p)
+        self._mouse_act(("mouse.click", "mouse.select_word", "mouse.select_line")[n - 1], win, pos=p)
+
+    def _mouse_act(self, name: str, win, **kw) -> None:
+        """A mouse action in `win` (interfaces v3 §8: win= makes it current). The window is made
+        current first through the editor's own `win` setter (the engine's sets tab.win), so an
+        engine that ignores win= (its actions take **kw) never moves the cursor of the wrong
+        window; one whose action refuses win= gets the call without it."""
+        ed = self.editor
+        if win is None or win is ed.win:
+            return self.act(name, **kw)
+        tab = getattr(ed, "tab", None)
+        if tab is not None and win in (getattr(tab, "windows", None) or ()):
+            tab.win = win
+        ed.win = win
+        try:
+            self.act(name, win=win, **kw)
+        except TypeError:
+            self.act(name, **kw)
+
+    def _win_at(self, x: int, y: int):
+        """(the window's left x, the window) whose text area holds the cell, or None."""
+        for (wx, wy, w, h, gut, win) in self.layout.get("windows", []):
+            if wx <= x < wx + w and wy <= y < wy + h:
+                return wx, win
+        return None
+
+    def _tabline_y(self) -> int:
+        return 1 if self.state.show_menu and self.screen.rows >= 6 else 0
 
     def pos_at(self, x: int, y: int, clamp_win=None):
         """(window, Pos) under a cell of the text (the gutter: the line's start; below the last
@@ -211,11 +268,18 @@ class App:
         from py_vim.ui.view import cells, opt
         rowmap = self.layout.get("rowmap", {})
         if clamp_win is not None:
-            ys = [yy for yy, e in rowmap.items() if e[0] is clamp_win]
-            if not ys:
+            box = next(((wx, wy, wh) for (wx, wy, ww, wh, g, w) in self.layout.get("windows", [])
+                        if w is clamp_win), None)
+            if box is None or box[2] <= 0:
                 return None
-            y = min(max(y, min(ys)), max(ys))
-        e = rowmap.get(y)
+            wx, wy, wh = box
+            y = min(max(y, wy), wy + wh - 1)
+        else:
+            at = self._win_at(x, y)
+            if at is None:
+                return None
+            wx = at[0]
+        e = rowmap.get((wx, y))
         if e is None:
             return None
         win, ln, first, last, tx, leftcol = e
@@ -247,7 +311,21 @@ class App:
         if d[0] == "text":
             hit = self.pos_at(m.x, m.y, clamp_win=d[1])
             if hit is not None:
-                self.act("mouse.drag", pos=hit[1])
+                self._mouse_act("mouse.drag", hit[0], pos=hit[1])
+        elif d[0] == "border":
+            from py_vim.ui.layout import MIN_H, MIN_W
+            b = d[1]
+            if b.kind == "h":
+                a = min(max(m.y - b.start_a, MIN_H), b.total - MIN_H)
+                self.sizes[b.key_a], self.sizes[b.key_b] = a, b.total - a
+            else:
+                a = min(max(m.x - b.start_a, MIN_W), b.total - 1 - MIN_W)
+                self.sizes[b.key_a], self.sizes[b.key_b] = a, b.total - 1 - a
+            # the border's place moves with it: keep the drag's record current
+            self._drag = ("border", b, None)                # moved: a drag, not a click
+            for nb in self.layout.get("borders", []):
+                if nb.key_a == b.key_a and nb.key_b == b.key_b:
+                    self._drag = ("border", nb, None)
         elif d[0] == "thumb":
             _, win, grab = d
             for sx, sy, h, pos, size, w in self.layout.get("scrollbars", []):
@@ -271,6 +349,32 @@ class App:
             self.scroll(win, win.top + h, h)                # page down
         else:
             self._drag = ("thumb", win, row - 1 - pos)
+
+    def resize(self, wish) -> None:
+        """Ctrl-W + - < > = _ | (interfaces v3 §8, the engine's shape): editor.resize_wish is
+        (window, ("height" | "width", text rows | text cells)), or (window, None) for = (all
+        equal)."""
+        from py_vim.ui import layout as L
+        win, size = wish if wish else (None, None)
+        if not size:
+            self.sizes.clear()
+            return
+        dim, n = size
+        tab = getattr(self.editor, "tab", None)
+        tree = L.tree_of(tab) if tab is not None else win
+        kind, key = ("col", "h") if dim.startswith("h") else ("row", "w")
+        node, child = _ancestor(tree, win, kind)
+        if node is None:
+            return
+        extra = 1                                            # the title row
+        if key == "w":
+            extra = next((w - win.width for (x, y, w, h, g, ww) in self.layout.get("windows", [])
+                          if ww is win), 0)
+        kids = node[1]
+        i = next(j for j, c in enumerate(kids) if c is child)
+        self.sizes[(L.first_leaf(child), key)] = max(int(n) + extra, 1)
+        other = kids[i + 1] if i + 1 < len(kids) else kids[i - 1]   # a neighbour gives the room
+        self.sizes.pop((L.first_leaf(other), key), None)
 
     def scroll(self, win, top: int, h: int) -> None:
         """Move the view; the cursor stays on the page (Vim's way with the wheel)."""
@@ -356,6 +460,9 @@ class App:
                 self.renderer.invalidate()
         elif target.startswith("ui:lang:"):
             i18n.set_lang(target[8:])
+        elif target == "ui:whatsnew":
+            from py_vim.ui import whatsnew
+            whatsnew.set_enabled(not whatsnew.enabled())
         else:
             self.act(target)
         self._dirty = True
@@ -383,7 +490,7 @@ class App:
 
     # -- actions -------------------------------------------------------------------------
     UI_ACTIONS = ("help.overview", "help.about", "menu.open", "app.suspend", "app.quit",
-                  "view.menubar")
+                  "view.menubar", "view.debug", "view.syntax", "win.resize", "help.whatsnew")
 
     def act(self, name: str, **kw) -> None:
         """A named action: the UI's own (overlays, the menu, suspend), else the Editor's."""
@@ -400,6 +507,16 @@ class App:
             self.open_menu(None if self.state.menu else "file")
         elif name == "view.menubar":
             self.state.show_menu = not self.state.show_menu
+        elif name == "view.debug":
+            self.state.debug = not self.state.debug
+        elif name == "view.syntax":
+            self.state.syntax = not self.state.syntax
+        elif name == "help.whatsnew":
+            from py_vim.ui import whatsnew
+            if whatsnew.items(whatsnew.to_show()):
+                self.state.overlay = "whatsnew"
+        elif name == "win.resize":
+            self.resize(getattr(self.editor, "resize_wish", None))
         else:
             self.editor.act(name, **kw)
         self._requests()
@@ -417,6 +534,27 @@ class App:
             if self.renderer is not None:
                 self.renderer.invalidate()
             self._dirty = True
+
+    # -- syntax colours (ui/syntax.py) -----------------------------------------------------
+    def highlighter(self, buffer):
+        """The buffer's highlighter, or None (colours off, no lexer, or the first frame: that
+        one is drawn plain so it is never late; the colours follow at once)."""
+        if not self.state.syntax:
+            return None
+        if self.timings.frames == 0:
+            self._syntax_due = True
+            return None
+        path = getattr(buffer, "path", None)
+        ent = self._hl.get(id(buffer))
+        if ent is not None and ent[0] is buffer and ent[1] == path:
+            return ent[2]
+        if ent is not None and ent[2] is not None:
+            ent[2].close()
+        from py_vim.ui import syntax
+        lx = syntax.lexer_for(path, buffer.lines[0] if buffer.lines else "")
+        hl = syntax.Highlighter(buffer, lx) if lx is not None else None
+        self._hl[id(buffer)] = (buffer, path, hl)
+        return hl
 
     # -- io's change marks, cached per change ---------------------------------------------
     def signs(self, buffer) -> dict[int, str]:
@@ -456,6 +594,17 @@ class App:
         if self.timings.frames == 0:
             self.timings.first_frame_ms = (time.perf_counter() - self._t0) * 1000
         self.timings.frames += 1
+        if self._syntax_due:                     # the first frame went out plain: colour it now
+            self._syntax_due = False
+            self._dirty = True
+        if self.whatsnew_check:                  # after the first frame: never delays it
+            self.whatsnew_check = False
+            from py_vim.ui import whatsnew
+            v = whatsnew.current_version()
+            if whatsnew.due(v) and self.state.overlay is None:
+                self.state.overlay = "whatsnew"
+                whatsnew.mark_seen(v)
+                self._dirty = True
 
     def step(self, timeout: float = 0.0) -> bool:
         """Wait at most `timeout` for input, handle it, draw if anything changed. Returns whether
@@ -625,6 +774,7 @@ def run(argv: list[str] | None = None) -> int:
     with t:
         app = App(editor, t.input, t.renderer, t.caps, terminal=t, theme=a.theme)
         app.state.debug = a.debug
+        app.whatsnew_check = True
         server = None
         if a.ipc:
             try:
@@ -634,3 +784,17 @@ def run(argv: list[str] | None = None) -> int:
                 print("py-vim: --ipc is not built in yet", file=sys.stderr)
         app.run(server)
     return 0
+
+
+def _ancestor(node, win, kind):
+    """The nearest node of `kind` above `win`, and its child that holds `win`; (None, None)."""
+    from py_vim.ui.layout import leaves
+    if not isinstance(node, tuple):
+        return None, None
+    for c in node[1]:
+        if c is win or (isinstance(c, tuple) and win in leaves(c)):
+            deeper = _ancestor(c, win, kind) if isinstance(c, tuple) else (None, None)
+            if deeper[0] is not None:
+                return deeper
+            return (node, c) if node[0] == kind else (None, None)
+    return None, None

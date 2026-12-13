@@ -32,6 +32,9 @@ ROLES = (
     "cmdline", "msg_error", "msg_warning", "showcmd",
     "menu", "menu_key", "menu_title", "menu_sel", "menu_sel_hot", "menu_sel_key", "shadow",  # drop-downs
     "ov_text", "ov_head", "ov_slogan", "ov_title", "ov_key",                               # the overview
+    "syn_comment", "syn_string", "syn_number", "syn_keyword", "syn_constant", "syn_function",
+    "syn_builtin", "syn_preproc", "syn_error", "syn_add", "syn_delete",                     # colours
+    "tabline", "tabline_sel", "debug",
 )
 
 
@@ -63,6 +66,14 @@ def _blue() -> dict[str, Style]:
         "ov_text": Style(GREY, page), "ov_head": Style(BLACK, GREY, bold=True),
         "ov_slogan": Style(DARKGREY, GREY), "ov_title": Style(YELLOW, page, bold=True),
         "ov_key": Style(LCYAN, page, bold=True),
+        # syntax on blue: the VGA colours that read on it (16-colour terminals get exactly these)
+        "syn_comment": Style(CYAN, page), "syn_string": Style(YELLOW, page),
+        "syn_number": Style(LMAGENTA, page), "syn_keyword": Style(WHITE, page, bold=True),
+        "syn_constant": Style(LMAGENTA, page, bold=True), "syn_function": Style(LGREEN, page),
+        "syn_builtin": Style(LCYAN, page), "syn_preproc": Style(LRED, page),
+        "syn_error": Style(WHITE, RED), "syn_add": Style(LGREEN, page), "syn_delete": Style(LRED, page),
+        "tabline": Style(BLACK, CYAN), "tabline_sel": Style(WHITE, page, bold=True),
+        "debug": Style(BLACK, LGREEN),
     }
 
 
@@ -93,6 +104,13 @@ def _dark() -> dict[str, Style]:
         "menu_sel_key": Style(0x1C1C1C, 0x87AFD7), "shadow": Style(0x4E4E4E, 0x080808),
         "ov_text": Style(fg, bg), "ov_head": Style(fg, bar, bold=True), "ov_slogan": Style(0x808080, bar),
         "ov_title": Style(0xFFD75F, bg, bold=True), "ov_key": Style(0x87D7FF, bg, bold=True),
+        "syn_comment": Style(0x808080, bg), "syn_string": Style(0x98C379, bg),
+        "syn_number": Style(0xD19A66, bg), "syn_keyword": Style(0xC678DD, bg, bold=True),
+        "syn_constant": Style(0xD19A66, bg, bold=True), "syn_function": Style(0x61AFEF, bg),
+        "syn_builtin": Style(0x56B6C2, bg), "syn_preproc": Style(0xE5C07B, bg),
+        "syn_error": Style(0xFFFFFF, 0xAF0000), "syn_add": Style(0x98C379, bg), "syn_delete": Style(0xE06C75, bg),
+        "tabline": Style(0xA8A8A8, 0x303030), "tabline_sel": Style(0xFFFFFF, bg, bold=True),
+        "debug": Style(0x000000, 0x87D787),
     }
 
 
@@ -123,6 +141,13 @@ def _light() -> dict[str, Style]:
         "menu_sel_key": Style(0xFFFFFF, 0x005F87), "shadow": Style(0x808080, 0x9E9E9E),
         "ov_text": Style(fg, bg), "ov_head": Style(fg, bar, bold=True), "ov_slogan": Style(0x6C6C6C, bar),
         "ov_title": Style(0xAF5F00, bg, bold=True), "ov_key": Style(0x005F87, bg, bold=True),
+        "syn_comment": Style(0x8A8A8A, bg), "syn_string": Style(0x008700, bg),
+        "syn_number": Style(0xAF5F00, bg), "syn_keyword": Style(0x8700AF, bg, bold=True),
+        "syn_constant": Style(0xAF5F00, bg, bold=True), "syn_function": Style(0x005FAF, bg),
+        "syn_builtin": Style(0x008787, bg), "syn_preproc": Style(0xAF0000, bg),
+        "syn_error": Style(0xFFFFFF, 0xD70000), "syn_add": Style(0x008700, bg), "syn_delete": Style(0xD70000, bg),
+        "tabline": Style(0x303030, 0xD0D0D0), "tabline_sel": Style(0x000000, bg, bold=True),
+        "debug": Style(0x000000, 0xAFD7AF),
     }
 
 

@@ -235,6 +235,22 @@ _MORE: dict[str, dict[str, str]] = {
         "about.title": "À propos de py-vim", "about.ok": "OK", "ov.more": "une fenêtre plus large en montre plus",
     },
 }
+_BATCH3: dict[str, dict[str, str]] = {
+    "en": {"mi.syntax": "Syntax colours", "mi.debug": "Debug overlay", "mi.whatsnew": "What's new",
+           "mi.whatsnew_auto": "Show what's new after an update", "wn.title": "What's new in py-vim {version}",
+           "wn.close": "any key closes"},
+    "zh": {"mi.syntax": "语法着色", "mi.debug": "调试信息", "mi.whatsnew": "新功能",
+           "mi.whatsnew_auto": "更新后显示新功能", "wn.title": "py-vim {version} 新功能",
+           "wn.close": "按任意键关闭"},
+    "ja": {"mi.syntax": "構文の色", "mi.debug": "デバッグ表示", "mi.whatsnew": "新機能",
+           "mi.whatsnew_auto": "更新後に新機能を表示", "wn.title": "py-vim {version} の新機能",
+           "wn.close": "何かキーを押すと閉じます"},
+    "fr": {"mi.syntax": "Couleurs de syntaxe", "mi.debug": "Infos de débogage", "mi.whatsnew": "Nouveautés",
+           "mi.whatsnew_auto": "Montrer les nouveautés après une mise à jour",
+           "wn.title": "Nouveautés de py-vim {version}", "wn.close": "une touche pour fermer"},
+}
+for _l, _d in _BATCH3.items():
+    _MORE[_l].update(_d)
 _NATIVE = {"lang.en": "English", "lang.zh": "中文", "lang.ja": "日本語", "lang.fr": "Français"}
 for _l, _d in _MORE.items():
     _T[_l].update(_d)

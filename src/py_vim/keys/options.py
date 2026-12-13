@@ -30,6 +30,7 @@ _DEFS: dict[str, tuple[Any, tuple[str, ...]]] = {
     "number": (False, ("nu",)),
     "numberwidth": (4, ("nuw",)),
     "relativenumber": (False, ("rnu",)),
+    "numberwidth": (4, ("nuw",)),          # Vim's default; the UI's gutter reads it
     "report": (2, ()),
     "ruler": (False, ("ru",)),
     "scrolloff": (0, ("so",)),

@@ -44,10 +44,18 @@ for _spec, _flags in [
     ("wqa[ll]", "B"), ("xa[ll]", "B"),
     ("noh[lsearch]", ""), ("se[t]", ""), ("setl[ocal]", ""), ("setg[lobal]", ""),
     ("u[ndo]", ""), ("red[o]", ""), ("h[elp]", "B"),
+    ("e[dit]", "B"), ("ene[w]", "B"), ("sp[lit]", "R"), ("vs[plit]", "R"), ("new", "R"),
+    ("vne[w]", "R"), ("clo[se]", "BR"), ("on[ly]", "BR"),
+    ("tabnew", "R"), ("tabe[dit]", "R"), ("tabn[ext]", "R"), ("tabp[revious]", "R"),
+    ("tabN[ext]", "R"), ("tabfir[st]", ""), ("tabr[ewind]", ""), ("tabl[ast]", ""),
+    ("tabc[lose]", "BR"), ("tabo[nly]", "BR"),
+    ("b[uffer]", "BR"), ("bn[ext]", "BR"), ("bp[revious]", "BR"), ("bN[ext]", "BR"),
+    ("bd[elete]", "BR"), ("bw[ipeout]", "BR"), ("ls", "B"), ("buffers", "B"), ("files", "B"),
+    ("r[ead]", "RBZ"), ("!", "RW"),
 ]:
     _cmd(_spec, _flags)
 
-_SYMBOLS = ("&&", "&", "~", "<", ">", "=", "#")
+_SYMBOLS = ("&&", "&", "~", "<", ">", "=", "#", "!")
 
 
 def lookup(name: str) -> str | None:
@@ -250,7 +258,7 @@ def parse(line: str, ctx: Ctx) -> Cmd:
             if s[j] == cmd.name:
                 cmd.times += 1
             j += 1
-    if j < len(s) and s[j] == "!" and cmd.name not in ("", ">", "<", "&", "&&", "~", "="):
+    if j < len(s) and s[j] == "!" and cmd.name not in ("", ">", "<", "&", "&&", "~", "=", "!"):
         if "B" not in flags:
             raise ExError(477, "No ! allowed")
         cmd.bang = True
@@ -278,7 +286,7 @@ def parse(line: str, ctx: Ctx) -> Cmd:
         cmd.line1, cmd.line2 = addrs
     if cmd.addr_count and "R" not in flags:
         raise ExError(481, "No range allowed")
-    lo_ok = -1 if ("Z" in flags or cmd.name in ("m", "t", "copy", "")) else 0
+    lo_ok = -1 if ("Z" in flags or cmd.name in ("move", "t", "copy", "")) else 0
     if cmd.addr_count and (min(cmd.line1, cmd.line2) < lo_ok or max(cmd.line1, cmd.line2) >= n):
         raise ExError(16, "Invalid range")
     if cmd.line1 > cmd.line2:

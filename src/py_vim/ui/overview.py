@@ -28,7 +28,7 @@ SIMPLE = [
                  ("Ctrl+G", "ov.goto")]),
     ("ov.edit", [("abc…", "ov.type"), ("Shift+←→↑↓", "ov.shift_select"), ("Ctrl+A", "ov.select_all"),
                  ("Ctrl+X C V", "ov.cut_copy_paste"), ("Ctrl+Z Ctrl+Y", "ov.undo")]),
-    ("ov.search", [("Ctrl+F", "ov.find"), ("Ctrl+H", "ov.replace")]),
+    ("ov.search", [("Ctrl+F", "ov.find"), ("Ctrl+R", "ov.replace")]),
     ("ov.files", [("Ctrl+S  F2", "ov.save"), ("F3", "ov.open"), ("Ctrl+Q", "ov.quit_ask")]),
     ("ov.mouse", [("click", "ov.click"), ("drag", "ov.drag"), ("2× 3×", "ov.word_line"),
                   ("wheel", "ov.wheel"), ("right", "ov.right")]),

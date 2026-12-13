@@ -19,7 +19,7 @@ _CHARS = {"enter": "\r", "esc": "\x1b", "tab": "\t", "backspace": "\x08", "space
 _CHAR_NAMES = {"\r": "CR", "\x1b": "Esc", "\t": "Tab", "\x08": "BS", " ": "Space"}
 
 UI_KEYS = {"f1": "help.overview", "f2": "file.save", "f3": "file.open", "f7": "search.find",
-           "f10": "menu.open"}
+           "f10": "menu.open", "f12": "view.debug"}
 
 
 def token(k: Key) -> str | None:

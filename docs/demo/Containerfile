@@ -1,0 +1,17 @@
+# The README demo's machine (docs/record-demo.sh builds and runs it): host `demo-box`, user `demo`,
+# py-vim from this checkout's wheel, two made-up files to edit (docs/demo/files/). Nothing of the
+# recording machine is copied in: only the wheel and the files beside this one.
+# Adapted from py-htop's docs/demo/Containerfile @ 133933a.
+FROM docker.io/library/debian:13
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* && useradd -m -s /bin/bash demo
+COPY --from=ghcr.io/astral-sh/uv:0.11.6 /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_TOOL_DIR=/opt/tools UV_TOOL_BIN_DIR=/usr/local/bin \
+    UV_PYTHON_PREFERENCE=only-managed LANG=C.UTF-8 TERM=xterm-256color
+COPY wheel/ /tmp/wheel/
+RUN uv tool install --python 3.14 /tmp/wheel/*.whl && py-vim --version && rm -rf /tmp/wheel /root/.cache
+COPY files/ /home/demo/
+RUN chown -R demo:demo /home/demo \
+    && printf "PS1='demo@demo-box:\\\\w\$ '\nHISTFILE=/dev/null\n" >> /home/demo/.bashrc
+WORKDIR /home/demo
+CMD ["sleep", "infinity"]
