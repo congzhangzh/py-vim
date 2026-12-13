@@ -1262,6 +1262,3402 @@
     ]
    }
   },
+  "ex2-at-colon": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "d19b32815075a734",
+   "lines": [
+    "a!",
+    "b!",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-backslash-slash": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "b978a828d8c0c7f9",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo"
+   ],
+   "regs": {
+    "\"": [
+     "Foo end\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "Foo end\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-backwards-range": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "dc158544f0ee4599",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-bar-chain": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "8851fa80f5c17296",
+   "lines": [
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "a\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "a\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-co-dollar": {
+   "cursor": [
+    6,
+    1
+   ],
+   "in": "4647a455a53672ed",
+   "lines": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "a",
+    "b"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-colon-prefix": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "9c2120608ee2409b",
+   "lines": [
+    "foo bar baz",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-count-colon": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "09b8ef5f2ad89352",
+   "lines": [
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-all": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "4ef6be14421520a6",
+   "lines": [
+    ""
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n  indented line\n\nlast.line here\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n  indented line\n\nlast.line here\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-blackhole": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "4175519588279487",
+   "lines": [
+    "foo bar baz",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-d-comma-pattern": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "d2c91f29c8fa74cd",
+   "lines": [
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-count": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "7570c27d5343e643",
+   "lines": [
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-dot-plus": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "ce27034a57f8d870",
+   "lines": [
+    "foo bar baz",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-last": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "9d9ebe4cb51f1626",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    ""
+   ],
+   "regs": {
+    "\"": [
+     "last.line here\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "last.line here\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-reg-count": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "21e0303ceca01fb8",
+   "lines": [
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n",
+     "V"
+    ],
+    "a": [
+     "one two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-semi-pattern": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "aac026ca8a7ac8e8",
+   "lines": [
+    "foo bar foo"
+   ],
+   "regs": {
+    "\"": [
+     "barfoo foo\nFoo end\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "barfoo foo\nFoo end\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-d-semicolon": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "9b953ac8e42ad2b6",
+   "lines": [
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-g-bang": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "42bd9c47621851e1",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo"
+   ],
+   "regs": {
+    "\"": [
+     "Foo end\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "Foo end\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-g-delim": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "d15520078b0c2797",
+   "lines": [
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "barfoo foo\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "barfoo foo\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-g-empty-pat": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "ab3b2ea14658ea7d",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo"
+   ],
+   "regs": {
+    "\"": [
+     "Foo end\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "Foo end\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-g-j": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "c17d0ed89085b1b1",
+   "lines": [
+    "a b",
+    "c d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-g-m0": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "d9b7be9497b3e99b",
+   "lines": [
+    "d",
+    "c",
+    "b",
+    "a"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-g-normal-dd": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "77c1b7061116f0c4",
+   "lines": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "d\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "d\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-g-normal-o": {
+   "cursor": [
+    7,
+    3
+   ],
+   "in": "c861a0936d030573",
+   "lines": [
+    "new",
+    "a",
+    "new",
+    "b",
+    "new",
+    "c",
+    "new",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-g-normal-swap": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "77c1b7061116f0c4",
+   "lines": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "d\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "d\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-g-pu": {
+   "cursor": [
+    6,
+    1
+   ],
+   "in": "7b6979a344c53368",
+   "lines": [
+    "a",
+    "b",
+    "c",
+    "a",
+    "d",
+    "a"
+   ],
+   "regs": {
+    "\"": [
+     "a\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "a\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-g-range": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "0d82c2844acd0865",
+   "lines": [
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-g-s": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "4152b87c72e33437",
+   "lines": [
+    "f00 bar f00",
+    "barf00 f00",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-g-t": {
+   "cursor": [
+    6,
+    1
+   ],
+   "in": "b7d2a2deee23e238",
+   "lines": [
+    "a",
+    "b",
+    "b",
+    "c",
+    "d",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-goto": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "b312b6e8769f7a40",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-goto-dollar-minus": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "0a3ae4c6fa033fd6",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-goto-nosol": {
+   "cursor": [
+    3,
+    5
+   ],
+   "in": "942f70139c690c8b",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-goto-pattern": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "5592a7b90c91c98d",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-goto-pattern-back": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "009b75e888ecbf9a",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-goto-pattern-offset": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "f262d63543ba6bd6",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-goto-plus": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "315b3b5d6197ed35",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-j-all": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "a424c4492f07828e",
+   "lines": [
+    "a b c d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-j-bang": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "76eaa9757a9f428e",
+   "lines": [
+    "foo bar baz",
+    "one two three  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-j-count": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "673f935485737a50",
+   "lines": [
+    "a b c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-j-range": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "5f0b3fb601dcfa22",
+   "lines": [
+    "foo bar baz",
+    "one two three indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-k-mark": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "8a2b52a4ad52538d",
+   "lines": [
+    "foo bar baz",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-m-0": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "81cb758264402293",
+   "lines": [
+    "c",
+    "a",
+    "b",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-m-minus": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "564f03535df3e1ad",
+   "lines": [
+    "a",
+    "c",
+    "b",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-m-plus": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "614f3e1835c0a944",
+   "lines": [
+    "b",
+    "a",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-m-range-up": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "3441f5a3dc96ee35",
+   "lines": [
+    "c",
+    "d",
+    "a",
+    "b"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-mark-cmd": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "9b63c459e4d21c12",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-normal-esc": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "82449325e1f08841",
+   "lines": [
+    "xa",
+    "b",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-normal-range": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "e35200c825b02b1f",
+   "lines": [
+    "a",
+    "-b",
+    "-c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-normal-visual": {
+   "cursor": [
+    2,
+    2
+   ],
+   "in": "72323ea269e02567",
+   "lines": [
+    "a!",
+    "b!",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-pu-bang": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "04295866ababe09c",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "one two three",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "one two three\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-pu-charwise": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "303097e121e69a98",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "foo ",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo ",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo ",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-pu-zero": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "64fccacdf82a8f26",
+   "lines": [
+    "one two three",
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "one two three\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-I": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "e2693fe466b021be",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-L-u": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "6d1801215b8b1fac",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-U": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "662d9e4160303822",
+   "lines": [
+    "FOO bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-U-E": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "72262bcfa960a7b5",
+   "lines": [
+    "FOO bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-amp-noflags": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "226f11516d1a1bcb",
+   "lines": [
+    "X bar X",
+    "barX foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-ampamp": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "d26ebc02c1edcafc",
+   "lines": [
+    "X bar X",
+    "barX X",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-bar": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "1f53f4367761ccac",
+   "lines": [
+    "F bar Z",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-bs-amp": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "988404e301943ee4",
+   "lines": [
+    "& bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-count-arg": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "82111a1a1118d576",
+   "lines": [
+    "f00 bar baz",
+    "0ne tw0 three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-cr-g": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "5fce11a4f8bcb5f2",
+   "lines": [
+    "foo",
+    "bar",
+    "baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-delim": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "bfe0bef2d5458a5a",
+   "lines": [
+    "foo B/R baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-dollar": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "1a28d22864799dc6",
+   "lines": [
+    "foo bar baz;",
+    "one two three;",
+    "  indented line;",
+    ";",
+    "last.line here;"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-e-flag": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "78ff40bc676538ec",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-empty-pat": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "50bb1958aae8d17d",
+   "lines": [
+    "foo X foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-fail-cursor": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "7269af3c66c20ab6",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-gdefault": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "c7daeb5a5558d585",
+   "lines": [
+    "f00 bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-gdefault-g": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "4b200a98fc3a4520",
+   "lines": [
+    "f0o bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-ic-scs": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "6a6ed4c512e01daf",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "x end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-l": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "77a5b9aa53310171",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-last-line-cursor": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "72034fd05d52a18d",
+   "lines": [
+    "foo bar baz",
+    "onE two three",
+    "  indEnted line",
+    "",
+    "last.linE here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-n-flag": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ae8a52717790dad4",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-1-3": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "b6f8c5220a7fe38c",
+   "lines": [
+    "abcd"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-dash": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "75669b80eac43850",
+   "lines": [
+    "a-b-c-d-"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-empty-line": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "0389c4af94125033",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-group": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "4d4c44eb6ddf29fe",
+   "lines": [
+    "a",
+    "b[c]",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-join": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "64aaa0a4e29ad8be",
+   "lines": [
+    "abcd"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-join-range": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "0e273336666fa969",
+   "lines": [
+    "a-b-c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-last": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "2fcba28d53b2157d",
+   "lines": [
+    "a",
+    "b",
+    "c",
+    "dX"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-mid": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "99ccb9d0962e2e2b",
+   "lines": [
+    "a",
+    "X",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-one": {
+   "cursor": [
+    2,
+    2
+   ],
+   "in": "a8ceb8e59113c987",
+   "lines": [
+    "a",
+    "bc",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-or-g": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "95c10f6035b0c62b",
+   "lines": [
+    "a---c-d-"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nl-to-end": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "82337439aa2137f8",
+   "lines": [
+    "a",
+    "b",
+    "Q"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-nomagic": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "f78039a8bae3e40e",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-star-g": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "589cdc5bbc78dabb",
+   "lines": [
+    "-f-o-o- -b-a-r- -b-a-z",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-tilde-cmd": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "f00b816f3d154456",
+   "lines": [
+    "X X foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-s-tilde-sub": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "2a89865c04262517",
+   "lines": [
+    "A AB baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-shift-count": {
+   "cursor": [
+    2,
+    5
+   ],
+   "in": "e9c8b1db8e2108e0",
+   "lines": [
+    "    foo bar baz",
+    "    one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-shift-left": {
+   "cursor": [
+    3,
+    2
+   ],
+   "in": "08aefccb6ba095ed",
+   "lines": [
+    "one",
+    "\ttwo",
+    "three"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-shift-left-cursor": {
+   "cursor": [
+    2,
+    2
+   ],
+   "in": "33e65342f4ec4500",
+   "lines": [
+    "one",
+    "\ttwo",
+    "three"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-shift-none-changed": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "4d944e6961508338",
+   "lines": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-shift-right-all": {
+   "cursor": [
+    4,
+    2
+   ],
+   "in": "754080787bae7ab6",
+   "lines": [
+    "\ta",
+    "\tb",
+    "\tc",
+    "\td"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-shift-twice": {
+   "cursor": [
+    2,
+    5
+   ],
+   "in": "1fb2ebf07e684dd6",
+   "lines": [
+    "foo bar baz",
+    "    one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-bang": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "41d617bf4def871d",
+   "lines": [
+    "cherry",
+    "banana",
+    "apple pie",
+    "apple"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-i": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "b08cb8542783357d",
+   "lines": [
+    "a 2",
+    "a 2",
+    "A 3",
+    "B 1",
+    "b 10",
+    "c 10",
+    "x"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-iu": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ae4c8a560dd05b1c",
+   "lines": [
+    "a 2",
+    "A 3",
+    "B 1",
+    "b 10",
+    "c 10",
+    "x"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-n": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "e5699263bae63dee",
+   "lines": [
+    "x",
+    "B 1",
+    "a 2",
+    "a 2",
+    "A 3",
+    "b 10",
+    "c 10"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-n-neg": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "789df2c5e0469987",
+   "lines": [
+    "-5",
+    "0x0f",
+    "007",
+    "x 41 y"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-nu": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ab388b4f50437382",
+   "lines": [
+    "x",
+    "B 1",
+    "a 2",
+    "A 3",
+    "b 10",
+    "c 10"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-pat": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "b2f23a76ab035929",
+   "lines": [
+    "x",
+    "B 1",
+    "b 10",
+    "c 10",
+    "a 2",
+    "a 2",
+    "A 3"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-pat-r": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "5aa41f502c2146c2",
+   "lines": [
+    "x",
+    "B 1",
+    "b 10",
+    "c 10",
+    "a 2",
+    "a 2",
+    "A 3"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-plain": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "55f899073ec5ffc1",
+   "lines": [
+    "A 3",
+    "B 1",
+    "a 2",
+    "a 2",
+    "b 10",
+    "c 10",
+    "x"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-range": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "ba751577d3aaf68d",
+   "lines": [
+    "b 10",
+    "B 1",
+    "a 2",
+    "a 2",
+    "c 10",
+    "x",
+    "A 3"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-u": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "8e6f800c868bc300",
+   "lines": [
+    "A 3",
+    "B 1",
+    "a 2",
+    "b 10",
+    "c 10",
+    "x"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-sort-x": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "96edc7ab66330cb6",
+   "lines": [
+    "-5",
+    "007",
+    "0x0f",
+    "x 41 y"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-t-0": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "369e3c7ba40db4ef",
+   "lines": [
+    "c",
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-unicode-s": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "9f35caa48ebfdd57",
+   "lines": [
+    "héllo wörld",
+    "中文 X 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex2-v-empty": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "b55e04c9c584e2cd",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "\n",
+     "V"
+    ]
+   }
+  },
+  "ex2-y-append": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "79adbfae74ed3d2d",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "foo bar baz\none two three\n",
+     "V"
+    ]
+   }
+  },
   "i-arrows": {
    "cursor": [
     1,

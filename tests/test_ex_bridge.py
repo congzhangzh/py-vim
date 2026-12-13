@@ -1,4 +1,4 @@
-"""The RM's save/quit bridge (py_vim/ex/_bridge.py) on the real engine."""
+"""The save/quit commands (first the RM's bridge for 20261213.1, now py_vim.ex) on the real engine."""
 import pytest
 
 from py_vim.ex import ExError, execute
