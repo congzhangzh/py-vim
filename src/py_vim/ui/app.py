@@ -363,12 +363,14 @@ class App:
     def ex(self, line: str) -> None:
         """An Ex line from a menu: py_vim.ex.execute (interfaces §4); its error is shown as Vim
         shows it."""
+        fn = getattr(self.editor, "_ex", None)             # the stand-in runs its own lines:
+        if fn is not None:                                 # ex.execute drives the real Editor
+            fn(line)
+            self._requests()
+            return
         try:
             from py_vim.ex import execute
         except ImportError:
-            fn = getattr(self.editor, "_ex", None)         # the stand-in's own
-            if fn is not None:
-                fn(line)
             return
         try:
             execute(self.editor, line)
