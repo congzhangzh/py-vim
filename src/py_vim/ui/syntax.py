@@ -24,6 +24,7 @@ before the first screen. So:
 from __future__ import annotations
 
 import fnmatch
+import functools
 import os
 import time
 
@@ -82,26 +83,56 @@ def lexer_for(path: str | None, first_line: str = ""):
     except ImportError:                       # Pygments missing: plain text, never a crash
         return None
     name = os.path.basename(path or "")
-    found = None
     if name:
-        for modname, _title, _aliases, patterns, _mimes in LEXERS.values():
-            if any(fnmatch.fnmatchcase(name, p) for p in patterns):
-                found = (modname, _title)
-                break
-        if found:
-            key = next(k for k, v in LEXERS.items() if v[0] == found[0] and v[1] == found[1])
-            return _load(found[0], key)
+        exact, ext, globs, keys = _patterns()
+        hits = [exact.get(name, _NONE)]
+        dot = name.find(".", 1)
+        while dot != -1:                                    # ".tar.gz", then ".gz"
+            hits.append(ext.get(name[dot:], _NONE))
+            dot = name.find(".", dot + 1)
+        hits += [i for i, pat in globs if fnmatch.fnmatchcase(name, pat)]
+        best = min(hits)
+        if best != _NONE:                                   # the first in Pygments' order, as its scan
+            key = keys[best]
+            return _load(LEXERS[key][0], key)
     if first_line.startswith("#!"):
-        words = first_line[2:].replace("/", " ").split()
-        prog = words[-1] if words and words[-2:-1] != ["env"] else (words[-1] if words else "")
-        if "env" in words:
-            prog = words[words.index("env") + 1] if words.index("env") + 1 < len(words) else ""
-        alias = _SHEBANG.get(prog.rstrip("0123456789.") or prog, _SHEBANG.get(prog))
+        # "#!/bin/bash -e", "#!/usr/bin/env python3", "#!/usr/bin/env -S node --x": the program
+        # is the interpreter's name, or the first word after env that is no option or VAR=x
+        words = first_line[2:].split()
+        prog = os.path.basename(words[0]) if words else ""
+        if prog == "env":
+            prog = next((w for w in words[1:] if not w.startswith("-") and "=" not in w), "")
+            prog = os.path.basename(prog)
+        alias = _SHEBANG.get(prog) or _SHEBANG.get(prog.rstrip("0123456789."))
         if alias:
             for key, (modname, _t, aliases, _p, _m) in LEXERS.items():
                 if alias in aliases:
                     return _load(modname, key)
     return None
+
+
+_NONE = 1 << 30
+
+
+@functools.cache
+def _patterns():
+    """Pygments' file name patterns as dicts (one lookup, not 900 fnmatch regexes compiled:
+    that cost ~60 ms): exact names, "*.ext" by its ".ext", and the few true globs; each to
+    the lexer's place in Pygments' table, so the first match wins as in its own scan."""
+    from pygments.lexers._mapping import LEXERS
+    exact: dict[str, int] = {}
+    ext: dict[str, int] = {}
+    globs: list[tuple[int, str]] = []
+    keys = list(LEXERS)
+    for i, key in enumerate(keys):
+        for pat in LEXERS[key][3]:
+            if pat.startswith("*.") and not any(c in pat[2:] for c in "*?["):
+                ext.setdefault(pat[1:], i)
+            elif not any(c in pat for c in "*?["):
+                exact.setdefault(pat, i)
+            else:
+                globs.append((i, pat))
+    return exact, ext, globs, keys
 
 
 def _load(modname: str, clsname: str):
@@ -262,7 +293,7 @@ class Highlighter:
         except Exception:                                   # a lexer that fails: plain text
             pass
         settled = False
-        for off, tx in enumerate(texts):
+        for off, _tx in enumerate(texts):
             i = j + off
             if i > end:
                 break

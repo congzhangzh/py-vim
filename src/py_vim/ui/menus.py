@@ -2,7 +2,8 @@
 and the right-click menu. Every item runs a target, never code of its own:
 - a named action of the Editor (interfaces §3): "file.save", "edit.copy" …;
 - "ex:<line>": an Ex command line, through py_vim.ex.execute (":set invnumber");
-- "ui:theme:<name>", "ui:lang:<code>", "view.menubar": the UI's own settings.
+- "ui:theme:<name>", "ui:lang:<code>", "ui:whatsnew", "view.menubar", "view.syntax",
+  "view.debug": the UI's own settings.
 
 The key shown comes from the engine's list (py_vim.keys.actions.ACTIONS: name, label key, the
 key in Vim mode, the key in Simple mode) when it has the action, else from the tables below.
@@ -25,14 +26,16 @@ _SEARCH = [("mi.find", "search.find", "/ F7", "^F"), ("mi.replace", "search.repl
 _VIEW = [("mi.split", "view.split", ":sp", ""), None,
          ("mi.numbers", "ex:set invnumber", ":set nu", ""),
          ("mi.relative", "ex:set invrelativenumber", ":set rnu", ""),
-         ("mi.wrap", "ex:set invwrap", ":set wrap", ""), None,
-         ("mi.menubar", "view.menubar", "", "")]
+         ("mi.wrap", "ex:set invwrap", ":set wrap", ""), ("mi.syntax", "view.syntax", "", ""), None,
+         ("mi.menubar", "view.menubar", "", ""), ("mi.debug", "view.debug", "F12", "F12")]
 _OPTIONS = [("mi.simple", "options.mode_toggle", "", ""), None,
             ("mi.theme_blue", "ui:theme:blue", "", ""), ("mi.theme_dark", "ui:theme:dark", "", ""),
             ("mi.theme_light", "ui:theme:light", "", ""), None,
             ("lang.en", "ui:lang:en", "", ""), ("lang.zh", "ui:lang:zh", "", ""),
-            ("lang.ja", "ui:lang:ja", "", ""), ("lang.fr", "ui:lang:fr", "", "")]
-_HELP = [("mi.overview", "help.overview", "F1", "F1"), ("mi.about", "help.about", "", "")]
+            ("lang.ja", "ui:lang:ja", "", ""), ("lang.fr", "ui:lang:fr", "", ""), None,
+            ("mi.whatsnew_auto", "ui:whatsnew", "", "")]
+_HELP = [("mi.overview", "help.overview", "F1", "F1"), ("mi.whatsnew", "help.whatsnew", "", ""),
+         ("mi.about", "help.about", "", "")]
 _CONTEXT = [("mi.cut", "edit.cut", "d", "^X"), ("mi.copy", "edit.copy", "y", "^C"),
             ("mi.paste", "edit.paste", "p", "^V"), None,
             ("mi.select_all", "edit.select_all", "ggVG", "^A")]
@@ -74,6 +77,13 @@ def _checked(app, target: str) -> bool | None:
         return bool(opt(ed, target[len("ex:set inv"):], False))
     if target == "view.menubar":
         return app.state.show_menu
+    if target == "view.syntax":
+        return app.state.syntax
+    if target == "view.debug":
+        return app.state.debug
+    if target == "ui:whatsnew":
+        from py_vim.ui import whatsnew
+        return whatsnew.enabled()
     if target == "options.mode_toggle":
         return getattr(ed, "mode", "") == "simple"
     if target.startswith("ui:theme:"):

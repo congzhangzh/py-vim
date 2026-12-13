@@ -30,6 +30,10 @@ def test_lexer_lookup_by_name_and_shebang():
     assert type(syntax.lexer_for("Makefile")).__name__.startswith("Makefile")
     assert type(syntax.lexer_for("run", "#!/usr/bin/env python3")).__name__ == "PythonLexer"
     assert type(syntax.lexer_for("run", "#!/bin/bash")).__name__ == "BashLexer"
+    assert type(syntax.lexer_for("run", "#!/bin/bash -e")).__name__ == "BashLexer"
+    assert type(syntax.lexer_for("run", "#!/usr/bin/env -S python3.14 -u")).__name__ == "PythonLexer"
+    assert type(syntax.lexer_for("run", "#! /usr/bin/python3")).__name__ == "PythonLexer"
+    assert syntax.lexer_for("run", "#!") is None and syntax.lexer_for("run", "#!/usr/bin/env") is None
     assert syntax.lexer_for("notes", "hello") is None and syntax.lexer_for(None) is None
 
 
@@ -119,3 +123,16 @@ def test_first_frame_plain_then_coloured():
     a._dirty = True
     a.step()
     assert a.screen.styles[2][1] is a.theme["text"]
+
+
+def test_fast_lookup_matches_pygments_own_scan():
+    """The dict lookup (ui/syntax.py _patterns) picks what a first-match fnmatch scan of
+    Pygments' table picks, without compiling ~900 patterns."""
+    import fnmatch
+    from pygments.lexers._mapping import LEXERS
+    for n in ["x.py", "Makefile", "a.tar.gz", "x.c", "x.h", "foo.bash_profile", ".bashrc", "x.php5",
+              "README.md", "x.rs", "x.nope", "Kconfig.debug", "CMakeLists.txt", "x.json", "x.toml",
+              "x.1", "Makefile.am", "x.xpm", "main.go", "x.tsx", "Dockerfile", "x.hpp", "x.lasso9"]:
+        lx = syntax.lexer_for(n)
+        scan = next((k for k, v in LEXERS.items() if any(fnmatch.fnmatchcase(n, p) for p in v[3])), None)
+        assert (type(lx).__name__ if lx else None) == scan, n
