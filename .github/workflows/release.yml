@@ -1,0 +1,271 @@
+name: release
+
+# A tag is a release, and nothing else is: pushing the tag <YYYYMMDD>.<N>, on a commit of
+# main, publishes that version on PyPI, as py-vim, and on GitHub. By hand, a dry run of any
+# commit with nothing published (version <day>.0):
+#   gh workflow run release.yml -R congzhangzh/py-vim [--ref <branch>] [-f ref=<sha>]
+#
+#   ci        ci.yml: the suite on each OS
+#   build     the sdist and the one pure-Python wheel, version <YYYYMMDD>.<N>
+#   smoke×5   `uv tool install` of that one wheel, then release/smoke.py, on each target:
+#             Linux x86_64 and aarch64, macOS arm64, Windows x86_64 and ARM64
+#   bundle×5  release/bundle.py: that target's standalone Python 3.14 and py-vim in
+#             one archive, unpacked elsewhere and smoke-tested with nothing else on PATH
+#   draft     a GitHub draft release with every file, notes from the commits since the last
+#   pypi      the wheel and the sdist to PyPI (Trusted Publishing, environment pypi)
+#
+# PyPI's trusted publisher is registered with exactly: project py-vim, owner congzhangzh,
+# repo py-vim, workflow .github/workflows/release.yml, environment pypi. Never rename this
+# file or the environment, or PyPI refuses the upload.
+#   release   the draft published
+#
+# Adapted from py-htop's release.yml @ 133933a. Five targets (macOS Intel only if it costs nothing).
+on:
+  push:
+    tags: ['[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9].*']
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: The commit to build (empty = the tip of the branch the run is on)
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      sha: ${{ steps.v.outputs.sha }}
+      news: ${{ steps.news.outputs.news }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - id: v
+        name: Name the release
+        env:
+          PUBLISH: ${{ github.event_name == 'push' }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          if [ "$PUBLISH" = true ]; then
+            tag=$GITHUB_REF_NAME
+            if ! [[ $tag =~ ^[0-9]{8}\.[1-9][0-9]*$ ]]; then
+              echo "::error::$tag is not <YYYYMMDD>.<N>"; exit 1
+            fi
+            if ! git merge-base --is-ancestor "$sha" origin/main; then
+              echo "::error::$tag: ${sha:0:12} is not on main"; exit 1
+            fi
+          else
+            tag=$(date -u +%Y%m%d).0
+          fi
+          echo "release $tag from ${sha:0:12}"
+          { echo "tag=$tag"; echo "version=$tag"; echo "sha=$sha"; } >> "$GITHUB_OUTPUT"
+      - id: news
+        name: What's new since the last release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.v.outputs.tag }}
+          SHA: ${{ steps.v.outputs.sha }}
+        run: |
+          prev=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft \
+            --jq '.[] | select(.isDraft | not) | .tagName' | while read -r t; do
+              if [ "$t" != "$TAG" ] && git merge-base --is-ancestor "$t" "$SHA" 2> /dev/null; then
+                echo "$t"; break
+              fi
+            done)
+          url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          {
+            if [ -n "$prev" ]; then
+              echo "**What's new** since [\`$prev\`]($url/releases/tag/$prev):"; range=$prev..$SHA
+            else
+              echo "**What's new:** the first release."; range=$SHA
+            fi
+            echo
+            git log --no-merges --reverse --format="- %s ([\`%h\`]($url/commit/%H))" "$range"
+          } > news.md
+          tee -a "$GITHUB_STEP_SUMMARY" < news.md
+          { echo "news<<EOF_NEWS"; cat news.md; echo "EOF_NEWS"; } >> "$GITHUB_OUTPUT"
+      - name: Build the sdist and the wheel
+        run: |
+          uv version --frozen "${{ steps.v.outputs.version }}"
+          printf 'COMMIT = "%s"\nVERSION = "%s"\n' "${{ steps.v.outputs.sha }}" "${{ steps.v.outputs.version }}" > src/py_vim/_build.py
+          uv build
+          ls -l dist
+          unzip -l dist/*.whl | grep -q 'py_vim/_build.py'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  smoke:
+    needs: build
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          sparse-checkout: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: astral-sh/setup-uv@v7
+      - name: Install the wheel, not the checkout
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          uv tool install --python 3.14 --find-links dist "py-vim==$VERSION"
+          echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
+      - run: uv run --no-project --python 3.14 python release/smoke.py
+        env:
+          PYTHONWARNDEFAULTENCODING: "1"
+
+  bundle:
+    needs: build
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15, windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          sparse-checkout: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: astral-sh/setup-uv@v7
+      - name: Build the bundle from the wheel
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: uv run --no-project --python 3.14 python release/bundle.py --wheels dist --version "$VERSION" --out bundles
+      - name: Unpack it elsewhere and smoke-test it there, with nothing else on PATH
+        env:
+          PYTHONWARNDEFAULTENCODING: "1"
+        run: |
+          moved="$RUNNER_TEMP/moved"
+          mkdir -p "$moved"
+          py=$(uv python find 3.14)        # only to unpack and to drive smoke.py
+          f=$(ls bundles/py-vim-*)
+          case $f in
+            *.zip) "$py" -m zipfile -e "$f" "$moved" ;;
+            *) tar -xzf "$f" -C "$moved" ;;
+          esac
+          b=$(ls -d "$moved"/py-vim-*)
+          ls -l "$b"
+          if [ "$RUNNER_OS" = Windows ]; then
+            "$py" release/smoke.py "$b/py-vim.exe"
+          else
+            PATH=/usr/bin:/bin "$py" release/smoke.py "$b/bin/py-vim"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle-${{ matrix.os }}
+          path: bundles/*
+
+  draft:
+    needs: [build, smoke, bundle]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true   # the wheel, the sdist and the five bundles
+      - name: A draft with every file
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA: ${{ needs.build.outputs.sha }}
+          NEWS: ${{ needs.build.outputs.news }}
+        run: |
+          cd dist && sha256sum -- * > SHA256SUMS
+          {
+            echo "py-vim \`$VERSION\` from \`main\` @ \`${SHA:0:12}\`."
+            echo
+            echo "$NEWS"
+            echo
+            echo "**Install** (needs [uv](https://docs.astral.sh/uv/)): \`uv tool install git+ssh://git@github.com/$GITHUB_REPOSITORY@$TAG\`, which gives both commands, \`py-vim\` and the short \`pvim\`. To try it without installing: \`uvx --from git+ssh://git@github.com/$GITHUB_REPOSITORY@$TAG py-vim\`. Not on PyPI yet (\`pvim\` there is another project). The wheel below installs too: \`uv tool install ./py_vim-$VERSION-py3-none-any.whl\`."
+            echo
+            echo "**Ready to use, nothing to install:** each archive holds its own Python 3.14 and py-vim. Unpack it anywhere and run \`bin/py-vim\` or \`bin/pvim\` (\`py-vim.exe\` or \`pvim.exe\` on Windows)."
+            echo
+            echo "| System | Download |"
+            echo "|---|---|"
+            for b in py-vim-*.tar.gz py-vim-*.zip; do
+              [ -e "$b" ] || continue
+              case $b in
+                *linux-x86_64*) os="Linux x86_64" ;;
+                *linux-aarch64*) os="Linux aarch64" ;;
+                *macos-arm64*) os="macOS Apple Silicon" ;;
+                *macos-x86_64*) os="macOS Intel" ;;
+                *windows-x86_64*) os="Windows x86_64" ;;
+                *windows-arm64*) os="Windows ARM64" ;;
+                *) continue ;;   # the sdist is py-vim-<V>.tar.gz
+              esac
+              echo "| $os | [\`$b\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$b) |"
+            done
+            echo
+            echo "On macOS, a browser download is quarantined: \`xattr -dr com.apple.quarantine py-vim-*\` before the first start."
+            echo
+            echo "Published once, never replaced."
+          } > ../notes.md
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2> /dev/null | grep -qx true; then
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "py-vim $VERSION" --notes-file ../notes.md ./*
+
+  pypi:
+    # OFF until the PyPI name is ours (Boss Cong, 2026-12-13: "I will call for name lately").
+    # To turn it on: drop this `if`, and put pypi back into the release job's needs.
+    if: false
+    needs: [build, draft]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/py-vim/${{ needs.build.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  release:
+    needs: [build, draft]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

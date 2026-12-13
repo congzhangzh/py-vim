@@ -1,0 +1,7964 @@
+{
+ "cases": {
+  "d-after-undo": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "c7207760d2dd91e3",
+   "lines": [
+    "bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo ",
+     "v"
+    ],
+    "-": [
+     "foo ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-ciw-j": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "30370630c676753c",
+   "lines": [
+    "X bar baz",
+    "X two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one",
+     "v"
+    ],
+    "-": [
+     "one",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-count": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "d0de16446ce21021",
+   "lines": [
+    "bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "oo ",
+     "v"
+    ],
+    "-": [
+     "oo ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-cw": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "6631aee3ed1ce6e6",
+   "lines": [
+    "X X baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar",
+     "v"
+    ],
+    "-": [
+     "bar",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-dw-count": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "899eb0d61b9ff7f2",
+   "lines": [
+    "",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar baz",
+     "v"
+    ],
+    "-": [
+     "bar baz",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-insert": {
+   "cursor": [
+    2,
+    15
+   ],
+   "in": "f6707a57fd4af7d4",
+   "lines": [
+    "foo bar bazhi",
+    "one two threehi",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-o": {
+   "cursor": [
+    4,
+    3
+   ],
+   "in": "0aa8f0b9c80bc959",
+   "lines": [
+    "foo bar baz",
+    "new",
+    "one two three",
+    "new",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-p": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "2c3828fc2bc104fa",
+   "lines": [
+    "foo bar baz",
+    "foo bar baz",
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "d-shift": {
+   "cursor": [
+    2,
+    2
+   ],
+   "in": "99172c7c21871aea",
+   "lines": [
+    "\tfoo bar baz",
+    "\tone two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-d": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "df61928c4bb69998",
+   "lines": [
+    "foo bar baz",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "ex-d-range": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "606ea49f62abc49e",
+   "lines": [
+    "foo bar baz",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n\n",
+     "V"
+    ]
+   }
+  },
+  "ex-g-d": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "6b1ba2f023933409",
+   "lines": [
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "barfoo foo\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "barfoo foo\n",
+     "V"
+    ]
+   }
+  },
+  "ex-g-normal": {
+   "cursor": [
+    2,
+    14
+   ],
+   "in": "cdb0bf059297e246",
+   "lines": [
+    "foo bar baz;",
+    "one two three;",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-j": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "046b07a24959544c",
+   "lines": [
+    "foo bar baz one two three indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-m": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "c993771cdca1e370",
+   "lines": [
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here",
+    "foo bar baz"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-mark-range": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "83cff26e3714a631",
+   "lines": [
+    "foo bar baz",
+    "one two three!",
+    "  indented line!",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-normal": {
+   "cursor": [
+    5,
+    15
+   ],
+   "in": "cfc41c7569e2d93e",
+   "lines": [
+    "foo bar bazx",
+    "one two threex",
+    "  indented linex",
+    "x",
+    "last.line herex"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-pattern-range": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "13ec91f18d895ed4",
+   "lines": [
+    "foo bar baz"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n\nlast.line here\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n\nlast.line here\n",
+     "V"
+    ]
+   }
+  },
+  "ex-s": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "98de94ba742c4d68",
+   "lines": [
+    "f0o bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-all": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "a53dc0aa40e57678",
+   "lines": [
+    "foo bAr bAz",
+    "one two three",
+    "  indented line",
+    "",
+    "lAst.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-amp": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "d073091e32ebf1a0",
+   "lines": [
+    "[foo] bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-count": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "eb884aedc8acd1ab",
+   "lines": [
+    "W W W",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-dot-dollar": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "29f57ce232b1220d",
+   "lines": [
+    "foo bar baz",
+    "onE two three",
+    "  indEnted line",
+    "",
+    "last.linE here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-g": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "458226c7027dc09b",
+   "lines": [
+    "f00 bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-g-amp": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "fa5457b382b95046",
+   "lines": [
+    "X bar X",
+    "barX foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-groups": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "1e674e01b4ff8d87",
+   "lines": [
+    "bar foo baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-i": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "7a5d1061fddaee9a",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "x end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-newline": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "5fce11a4f8bcb5f2",
+   "lines": [
+    "foo",
+    "bar",
+    "baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-range": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "16e1a1404fe1036b",
+   "lines": [
+    "foo bar baz",
+    "# one two three",
+    "#   indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-repeat": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "161c12b22212321e",
+   "lines": [
+    "f0o bar baz",
+    "0ne two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-u": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ee79856de399e385",
+   "lines": [
+    "Foo Bar Baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-vmagic": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "95f4b9f428898c81",
+   "lines": [
+    "bar foo baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-s-word": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "0ad4a2d2db0ba0c8",
+   "lines": [
+    "X bar X",
+    "barfoo X",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-shift": {
+   "cursor": [
+    3,
+    4
+   ],
+   "in": "f856bd0c2576f558",
+   "lines": [
+    "foo bar baz",
+    "\tone two three",
+    "\t  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-sort": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "779e625e0db8d501",
+   "lines": [
+    "apple",
+    "apple pie",
+    "banana",
+    "cherry"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-sort-u": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "5847dcfb1efb1e45",
+   "lines": [
+    "apple",
+    "banana",
+    "cherry"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-t": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "afb6c1fd263871ed",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-v-d": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "4aa544d2aa50f531",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo"
+   ],
+   "regs": {
+    "\"": [
+     "Foo end\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "Foo end\n",
+     "V"
+    ]
+   }
+  },
+  "ex-visual-range": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "33745fab3579d42e",
+   "lines": [
+    "> foo bar baz",
+    "> one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "ex-y-put": {
+   "cursor": [
+    6,
+    1
+   ],
+   "in": "aef7cd22cb1b0304",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here",
+    "one two three"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "one two three\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-arrows": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "f0b46a7a6a79a02f",
+   "lines": [
+    "AfoBo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-bs": {
+   "cursor": [
+    1,
+    13
+   ],
+   "in": "e1e64eb1d16366d7",
+   "lines": [
+    "foo bar bazab",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-cr": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "6b4e8b7772c33733",
+   "lines": [
+    "foo",
+    " bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-ctrl-o": {
+   "cursor": [
+    1,
+    13
+   ],
+   "in": "860460b1ba9a370f",
+   "lines": [
+    "Xfoo bar bazY",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-ctrl-r": {
+   "cursor": [
+    1,
+    15
+   ],
+   "in": "e84e4c04be7536c3",
+   "lines": [
+    "foo bar baz foo",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-ctrl-t": {
+   "cursor": [
+    1,
+    15
+   ],
+   "in": "7f37241a60d3f645",
+   "lines": [
+    "    foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-ctrl-w": {
+   "cursor": [
+    1,
+    15
+   ],
+   "in": "f1b70e612fbb863a",
+   "lines": [
+    "foo bar bazfoo ",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-tab": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "1ff931b5ca6c00fb",
+   "lines": [
+    "\tfoo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "i-tab-et": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "579893ad09ff63b7",
+   "lines": [
+    "    foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-0": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "b30a637b97ebb623",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-2dollar": {
+   "cursor": [
+    2,
+    13
+   ],
+   "in": "25f4899947df5a26",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-3G": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "d70715eb462b837c",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-3w": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "68629391275b9517",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-B": {
+   "cursor": [
+    1,
+    14
+   ],
+   "in": "11878a62ac56a86b",
+   "lines": [
+    "foo.bar(baz) qux-quux",
+    "a_b c,d e"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-E": {
+   "cursor": [
+    1,
+    12
+   ],
+   "in": "537d700fabfb985f",
+   "lines": [
+    "foo.bar(baz) qux-quux",
+    "a_b c,d e"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-F": {
+   "cursor": [
+    1,
+    9
+   ],
+   "in": "8dc7a0144f26e016",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-G": {
+   "cursor": [
+    5,
+    1
+   ],
+   "in": "db4bc427f446753f",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-T": {
+   "cursor": [
+    1,
+    10
+   ],
+   "in": "70e81192552e8746",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-W": {
+   "cursor": [
+    1,
+    14
+   ],
+   "in": "bedbb605e4f141ec",
+   "lines": [
+    "foo.bar(baz) qux-quux",
+    "a_b c,d e"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-b": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "d505417bb1cdc9e5",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-b-punct": {
+   "cursor": [
+    1,
+    8
+   ],
+   "in": "c9f1870834a8f487",
+   "lines": [
+    "foo.bar(baz) qux-quux",
+    "a_b c,d e"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-brace": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "be0516d84d84d8aa",
+   "lines": [
+    "para one a",
+    "para one b",
+    "",
+    "para two a",
+    "para two b",
+    "",
+    "para three"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-brace-2": {
+   "cursor": [
+    6,
+    1
+   ],
+   "in": "6468a58d9c09b1c4",
+   "lines": [
+    "para one a",
+    "para one b",
+    "",
+    "para two a",
+    "para two b",
+    "",
+    "para three"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-brace-back": {
+   "cursor": [
+    6,
+    1
+   ],
+   "in": "7260c171bfde5a8b",
+   "lines": [
+    "para one a",
+    "para one b",
+    "",
+    "para two a",
+    "para two b",
+    "",
+    "para three"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-caret": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "d30d6f433feef650",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-comma": {
+   "cursor": [
+    1,
+    6
+   ],
+   "in": "620c760b4c6e58ab",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-dollar": {
+   "cursor": [
+    1,
+    11
+   ],
+   "in": "873b19f9d9ae7be9",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-e": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "5b31feeb29b7bc0b",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-ee": {
+   "cursor": [
+    1,
+    7
+   ],
+   "in": "14aa3df376d39f3b",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-f": {
+   "cursor": [
+    1,
+    6
+   ],
+   "in": "4d4a79ecef81b99b",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-ge": {
+   "cursor": [
+    1,
+    7
+   ],
+   "in": "4b2ac20afcf13e91",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-gg": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "74988302a8009b4f",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-h-stop": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "1ce3b9efcb104a32",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-j-curswant": {
+   "cursor": [
+    3,
+    10
+   ],
+   "in": "65457d437c07bfd8",
+   "lines": [
+    "long line here",
+    "ab",
+    "long line again"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-l-stop": {
+   "cursor": [
+    1,
+    11
+   ],
+   "in": "df0f25a091aff72a",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-minus": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "4c33c0d0e873fe1e",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-percent": {
+   "cursor": [
+    2,
+    18
+   ],
+   "in": "370bb93edb87fb9e",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-percent-search": {
+   "cursor": [
+    2,
+    18
+   ],
+   "in": "665b35a8498758ef",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-pipe": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "21aa90ef9157d901",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-plus": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "4d34bce436aa3e06",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-semicolon": {
+   "cursor": [
+    1,
+    10
+   ],
+   "in": "6e4768f82bc100ec",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-t": {
+   "cursor": [
+    1,
+    10
+   ],
+   "in": "c2ddd3b8e59ced80",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-t-semicolon": {
+   "cursor": [
+    1,
+    9
+   ],
+   "in": "66572db3233163b7",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-tab-j": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "f4d0c9ba3b9510f3",
+   "lines": [
+    "\tone",
+    "\t\ttwo",
+    "three"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-underscore": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "d5159d1b32c66073",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-w": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "377228540aac8257",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-w-crossline": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "33eb3380e842fb91",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "m-w-punct": {
+   "cursor": [
+    1,
+    8
+   ],
+   "in": "bf28f102ea683574",
+   "lines": [
+    "foo.bar(baz) qux-quux",
+    "a_b c,d e"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "mk-backtick": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "343bab49531ba250",
+   "lines": [
+    "fooented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " bar baz\none two three\n  ind",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     " bar baz\none two three\n  ind",
+     "v"
+    ]
+   }
+  },
+  "mk-quote": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "2687106d51948373",
+   "lines": [
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "mk-y-quote": {
+   "cursor": [
+    6,
+    1
+   ],
+   "in": "916c30307a172ccb",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here",
+    "foo bar baz",
+    "one two three"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo bar baz\none two three\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-2d2w": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "39e76bd95725541c",
+   "lines": [
+    "two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none ",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none ",
+     "v"
+    ]
+   }
+  },
+  "o-3J": {
+   "cursor": [
+    1,
+    26
+   ],
+   "in": "fd741a51bfa1a767",
+   "lines": [
+    "foo bar baz one two three indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-3dd": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "f979615a1ca76c6c",
+   "lines": [
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "o-3ia": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "c18e036a84576f69",
+   "lines": [
+    "aaafoo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-3o": {
+   "cursor": [
+    4,
+    3
+   ],
+   "in": "dff8d3807fb83bc8",
+   "lines": [
+    "foo bar baz",
+    "new",
+    "new",
+    "new",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-3rX": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "92a666dbdd0f9059",
+   "lines": [
+    "XXX bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-3x": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "7156d9259206d35a",
+   "lines": [
+    " bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "foo",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-5ctrl-a": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "c5c234bd7fc98930",
+   "lines": [
+    "x 46 y",
+    "0x0f",
+    "-5",
+    "007"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-5tilde": {
+   "cursor": [
+    1,
+    6
+   ],
+   "in": "cc514a47356ea1c6",
+   "lines": [
+    "FOO Bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-A": {
+   "cursor": [
+    1,
+    12
+   ],
+   "in": "a923e3625909b508",
+   "lines": [
+    "foo bar baz!",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-C": {
+   "cursor": [
+    1,
+    7
+   ],
+   "in": "034e120c85ca6ae9",
+   "lines": [
+    "foo end",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar baz",
+     "v"
+    ],
+    "-": [
+     "bar baz",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-D": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "29a297f19d216437",
+   "lines": [
+    "foo ",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar baz",
+     "v"
+    ],
+    "-": [
+     "bar baz",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-I": {
+   "cursor": [
+    3,
+    4
+   ],
+   "in": "be091cc89e1930fb",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  # indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-J": {
+   "cursor": [
+    1,
+    12
+   ],
+   "in": "61d1b3e4b8edf96e",
+   "lines": [
+    "foo bar baz one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-J-empty": {
+   "cursor": [
+    3,
+    15
+   ],
+   "in": "23fdf6382d1632ad",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-J-indent": {
+   "cursor": [
+    2,
+    14
+   ],
+   "in": "e11040162239b840",
+   "lines": [
+    "foo bar baz",
+    "one two three indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-O": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "f9f22df0b58817f5",
+   "lines": [
+    "foo bar baz",
+    "new",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-R": {
+   "cursor": [
+    1,
+    14
+   ],
+   "in": "f14e91e174b03a8b",
+   "lines": [
+    "ABCDEFGHIJKLMN",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-R-bs": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "fa344c51dcb4526a",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-S": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "e2876b66bcf52583",
+   "lines": [
+    "foo bar baz",
+    "new",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "o-X": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "deb7cc551e0fdafb",
+   "lines": [
+    "foobar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " ",
+     "v"
+    ],
+    "-": [
+     " ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-a": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "0dd9f68b07016e74",
+   "lines": [
+    "foox bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-a-empty": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "204c5d9ced2ae0c6",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "x",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-c2w": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "8c46742f8e15341d",
+   "lines": [
+    "X baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar",
+     "v"
+    ],
+    "-": [
+     "foo bar",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-cc": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "06b9e3f2d53d5408",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "new",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "o-cc-ai": {
+   "cursor": [
+    3,
+    5
+   ],
+   "in": "bd92e0cf19f79d2c",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  new",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "o-ctrl-a": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "58d52ccd3bcc76fa",
+   "lines": [
+    "x 42 y",
+    "0x0f",
+    "-5",
+    "007"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-ctrl-a-hex": {
+   "cursor": [
+    2,
+    4
+   ],
+   "in": "ac045767e188c944",
+   "lines": [
+    "x 41 y",
+    "0x10",
+    "-5",
+    "007"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-ctrl-a-neg": {
+   "cursor": [
+    3,
+    2
+   ],
+   "in": "399ca0246b982d39",
+   "lines": [
+    "x 41 y",
+    "0x0f",
+    "-4",
+    "007"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-ctrl-x-octal": {
+   "cursor": [
+    4,
+    3
+   ],
+   "in": "5ee3f9451db2e436",
+   "lines": [
+    "x 41 y",
+    "0x0f",
+    "-5",
+    "006"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-cw": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "4b8174c145140e51",
+   "lines": [
+    "NEW bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "foo",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-cw-space": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "9329fd69c9654974",
+   "lines": [
+    "fooXbar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " ",
+     "v"
+    ],
+    "-": [
+     " ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-d-brace": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "a1c85fbc4be32446",
+   "lines": [
+    "",
+    "para two a",
+    "para two b",
+    "",
+    "para three"
+   ],
+   "regs": {
+    "\"": [
+     "para one a\npara one b\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "para one a\npara one b\n",
+     "V"
+    ]
+   }
+  },
+  "o-d-percent": {
+   "cursor": [
+    2,
+    12
+   ],
+   "in": "921bf667ec92f9a4",
+   "lines": [
+    "def f(a, b):",
+    "    return  * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "(a + b)",
+     "v"
+    ],
+    "-": [
+     "(a + b)",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "(a + b)",
+     "v"
+    ]
+   }
+  },
+  "o-d3w": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "8ec156338bb08382",
+   "lines": [
+    "",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz",
+     "v"
+    ],
+    "-": [
+     "foo bar baz",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-dG": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ab69761c541b2423",
+   "lines": [
+    "foo bar baz"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n\nlast.line here\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n\nlast.line here\n",
+     "V"
+    ]
+   }
+  },
+  "o-db": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "fc4efe1dcb7501e3",
+   "lines": [
+    "foo baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar ",
+     "v"
+    ],
+    "-": [
+     "bar ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-dd": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "650d888225b3b4b2",
+   "lines": [
+    "foo bar baz",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "o-dd-last": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "8a20a357fc3d55c1",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    ""
+   ],
+   "regs": {
+    "\"": [
+     "last.line here\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "last.line here\n",
+     "V"
+    ]
+   }
+  },
+  "o-de": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "b4929feb98b085d3",
+   "lines": [
+    " bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "foo",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-dfa": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "101f26e9a1325f27",
+   "lines": [
+    "r baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo ba",
+     "v"
+    ],
+    "-": [
+     "foo ba",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-dgg": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "111e182ce2a1de34",
+   "lines": [
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "o-dj": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "603b46240fc1c602",
+   "lines": [
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n",
+     "V"
+    ]
+   }
+  },
+  "o-dk": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "70437c2638bf4adc",
+   "lines": [
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "o-dtz": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "3af2b73d2de141e9",
+   "lines": [
+    "z",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar ba",
+     "v"
+    ],
+    "-": [
+     "foo bar ba",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-dw": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "9a21fc2b3d8009e3",
+   "lines": [
+    "bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo ",
+     "v"
+    ],
+    "-": [
+     "foo ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-dw-lineend": {
+   "cursor": [
+    1,
+    8
+   ],
+   "in": "a76e053e208c542d",
+   "lines": [
+    "foo bar ",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "baz",
+     "v"
+    ],
+    "-": [
+     "baz",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-g-tilde-w": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "93e8cb75f33fb13d",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "fOO end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-gI": {
+   "cursor": [
+    3,
+    2
+   ],
+   "in": "efe3ee22cc44c6a6",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "#   indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-gJ": {
+   "cursor": [
+    2,
+    14
+   ],
+   "in": "1c70148a654900bf",
+   "lines": [
+    "foo bar baz",
+    "one two three  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-gUU": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "04f3849edbba5be9",
+   "lines": [
+    "foo bar baz",
+    "ONE TWO THREE",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-gUgU": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "096e3a9fcef3f213",
+   "lines": [
+    "foo bar baz",
+    "ONE TWO THREE",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-gUiw": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "daa2391fbcb841b5",
+   "lines": [
+    "foo BAR baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-guu": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "8353dc0aaee86c9c",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-o": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "92e4e0bcabb4dceb",
+   "lines": [
+    "foo bar baz",
+    "new",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-o-ai": {
+   "cursor": [
+    4,
+    5
+   ],
+   "in": "62e1e8b345b49f77",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "  new",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-r": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ce20e4b3ebe79e0b",
+   "lines": [
+    "Xoo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-r-cr": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "f337772a1e093d10",
+   "lines": [
+    "foo",
+    "bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-s": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "5414c8bed83168f7",
+   "lines": [
+    "Xoo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "f",
+     "v"
+    ],
+    "-": [
+     "f",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-shift-3": {
+   "cursor": [
+    1,
+    2
+   ],
+   "in": "dd8b08cccf83ef5e",
+   "lines": [
+    "\tfoo bar baz",
+    "\tone two three",
+    "\t  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-shift-et": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "a1bc75e50cb5e4ce",
+   "lines": [
+    "    foo bar baz",
+    "    one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-shift-j": {
+   "cursor": [
+    1,
+    2
+   ],
+   "in": "89e125df0c77dd8c",
+   "lines": [
+    "\tfoo bar baz",
+    "\tone two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-shift-left": {
+   "cursor": [
+    2,
+    2
+   ],
+   "in": "07cc6bb075177733",
+   "lines": [
+    "\tone",
+    "\ttwo",
+    "three"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-shift-left-et": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "d5029dfd40d0bfb6",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-shift-right": {
+   "cursor": [
+    1,
+    2
+   ],
+   "in": "998403d6194c4508",
+   "lines": [
+    "\tfoo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-tilde": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "0819414143191324",
+   "lines": [
+    "FOO bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-x": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "0062ca0f83c5f4b1",
+   "lines": [
+    "oo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "f",
+     "v"
+    ],
+    "-": [
+     "f",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "o-x-empty": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "8b5b7652b911631f",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "q-at-at": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "0589e8006866d45d",
+   "lines": [
+    "oo bar baz",
+    "ne two three",
+    " indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " ",
+     "v"
+    ],
+    "-": [
+     " ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "xj",
+     "v"
+    ]
+   }
+  },
+  "q-basic": {
+   "cursor": [
+    3,
+    14
+   ],
+   "in": "35456a098a1fb7d6",
+   "lines": [
+    "foo bar baz!",
+    "one two three!",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "A!\u001bj",
+     "v"
+    ]
+   }
+  },
+  "q-count": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "57fb0fed419f7bab",
+   "lines": [
+    "oo bar baz",
+    "ne two three",
+    " indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " ",
+     "v"
+    ],
+    "-": [
+     " ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "xj",
+     "v"
+    ]
+   }
+  },
+  "q-search": {
+   "cursor": [
+    2,
+    4
+   ],
+   "in": "d9b9dd4064034f25",
+   "lines": [
+    "foo bar Foo",
+    "barFoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "/foo\rrF",
+     "v"
+    ]
+   }
+  },
+  "q-stops": {
+   "cursor": [
+    5,
+    15
+   ],
+   "in": "3670636c63d6fe0a",
+   "lines": [
+    "foo bar baz.",
+    "one two three.",
+    "  indented line.",
+    ".",
+    "last.line here."
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "A.\u001bj",
+     "v"
+    ]
+   }
+  },
+  "r-append": {
+   "cursor": [
+    2,
+    11
+   ],
+   "in": "4319d76296b5977f",
+   "lines": [
+    "foo bar baz",
+    "one tfoobarwo three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foobar",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "foobar",
+     "v"
+    ]
+   }
+  },
+  "r-append-linewise": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "8fc8b69c7f67981f",
+   "lines": [
+    "foo bar baz",
+    "foo bar baz",
+    "one ",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none \n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "foo bar baz\none \n",
+     "V"
+    ]
+   }
+  },
+  "r-black-hole": {
+   "cursor": [
+    2,
+    5
+   ],
+   "in": "1bb169fed5faeb34",
+   "lines": [
+    "foo bar baz",
+    "  fooindented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "r-count-p": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "3f084bc767595fbe",
+   "lines": [
+    "foo bar baz",
+    "foo bar baz",
+    "foo bar baz",
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "r-ddp": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "1cba0bd945afdb95",
+   "lines": [
+    "one two three",
+    "foo bar baz",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\n",
+     "V"
+    ]
+   }
+  },
+  "r-gp": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "c8e1c0cf0b59fd67",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "foo bar baz",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo bar baz\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "r-named": {
+   "cursor": [
+    2,
+    4
+   ],
+   "in": "116fd3d23296e802",
+   "lines": [
+    "foo bar baz",
+    "ofoone two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "foo",
+     "v"
+    ]
+   }
+  },
+  "r-numbered": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "7b2342b111c26352",
+   "lines": [
+    "  indented line",
+    "foo bar baz",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "r-numbered-shift": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "f31d022c6ac4d6f8",
+   "lines": [
+    "",
+    "  indented line",
+    "foo bar baz",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "r-small-delete": {
+   "cursor": [
+    2,
+    6
+   ],
+   "in": "d4c157ababb96887",
+   "lines": [
+    "bar baz",
+    "  foo indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "foo ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "r-upper-a": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "06bfa406df89351c",
+   "lines": [
+    "ffoooo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ],
+    "a": [
+     "foo",
+     "v"
+    ]
+   }
+  },
+  "r-xp": {
+   "cursor": [
+    1,
+    2
+   ],
+   "in": "880ef3fce302de32",
+   "lines": [
+    "ofo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "f",
+     "v"
+    ],
+    "-": [
+     "f",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "r-yw-count-P": {
+   "cursor": [
+    1,
+    8
+   ],
+   "in": "17bc262673cc6e3b",
+   "lines": [
+    "foo foo foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo ",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo ",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "r-zero": {
+   "cursor": [
+    2,
+    5
+   ],
+   "in": "9d8bfa54dd2225ee",
+   "lines": [
+    "foo bar baz",
+    "  fooindented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "one two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo",
+     "v"
+    ],
+    "1": [
+     "one two three\n",
+     "V"
+    ]
+   }
+  },
+  "s-N": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "18b34f077d5acfca",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-d-slash": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "977ead769312c3b0",
+   "lines": [
+    "baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar ",
+     "v"
+    ],
+    "-": [
+     "foo bar ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar ",
+     "v"
+    ]
+   }
+  },
+  "s-hash": {
+   "cursor": [
+    1,
+    9
+   ],
+   "in": "222fd99ea52d9ca5",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-n": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "7c9dfb657b778794",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-offset-e": {
+   "cursor": [
+    2,
+    7
+   ],
+   "in": "9398e207e1f7f3a5",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-question": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "de8f719433d7308d",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-slash": {
+   "cursor": [
+    2,
+    5
+   ],
+   "in": "557402fb4ba2b340",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-star": {
+   "cursor": [
+    1,
+    9
+   ],
+   "in": "9df40976a08ca8de",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-star-n": {
+   "cursor": [
+    2,
+    8
+   ],
+   "in": "8c7215c4c803b192",
+   "lines": [
+    "foo bar foo",
+    "barfoo foo",
+    "Foo end"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "s-wrap": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "38ad359f2c581b37",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-ci-bracket": {
+   "cursor": [
+    2,
+    23
+   ],
+   "in": "c27812eb087b77eb",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [X]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "c, d",
+     "v"
+    ],
+    "-": [
+     "c, d",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-ci-dquote-before": {
+   "cursor": [
+    3,
+    6
+   ],
+   "in": "459d5e4ad8c2f6aa",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"X\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "he said 'hi' there",
+     "v"
+    ],
+    "-": [
+     "he said 'hi' there",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-ciw": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "2a78e7f82b2f0fa8",
+   "lines": [
+    "foo X baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar",
+     "v"
+    ],
+    "-": [
+     "bar",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-d2i-paren": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "617aead489743b8e",
+   "lines": [
+    "One two. Three four. Five six.",
+    "f()"
+   ],
+   "regs": {
+    "\"": [
+     "a, g(b, c)",
+     "v"
+    ],
+    "-": [
+     "a, g(b, c)",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-da-brace": {
+   "cursor": [
+    4,
+    4
+   ],
+   "in": "7a5bf559c52f3fe7",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = ",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "{k: v}",
+     "v"
+    ],
+    "-": [
+     "{k: v}",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-da-dquote": {
+   "cursor": [
+    3,
+    3
+   ],
+   "in": "0600ce4a26c9994d",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s =",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     " \"he said 'hi' there\"",
+     "v"
+    ],
+    "-": [
+     " \"he said 'hi' there\"",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-da-paren": {
+   "cursor": [
+    2,
+    12
+   ],
+   "in": "e8c9d780df72a51d",
+   "lines": [
+    "def f(a, b):",
+    "    return  * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "(a + b)",
+     "v"
+    ],
+    "-": [
+     "(a + b)",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-daW": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "3ef913d209690a8e",
+   "lines": [
+    "qux-quux",
+    "a_b c,d e"
+   ],
+   "regs": {
+    "\"": [
+     "foo.bar(baz) ",
+     "v"
+    ],
+    "-": [
+     "foo.bar(baz) ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-dap": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "afad5645414c31e0",
+   "lines": [
+    "para two a",
+    "para two b",
+    "",
+    "para three"
+   ],
+   "regs": {
+    "\"": [
+     "para one a\npara one b\n\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "para one a\npara one b\n\n",
+     "V"
+    ]
+   }
+  },
+  "to-das": {
+   "cursor": [
+    1,
+    10
+   ],
+   "in": "4543b412e8ff9564",
+   "lines": [
+    "One two. Five six.",
+    "f(a, g(b, c))"
+   ],
+   "regs": {
+    "\"": [
+     "Three four. ",
+     "v"
+    ],
+    "-": [
+     "Three four. ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-dat": {
+   "cursor": [
+    5,
+    4
+   ],
+   "in": "72021941795f25ea",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a></a>"
+   ],
+   "regs": {
+    "\"": [
+     "<b>tag text</b>",
+     "v"
+    ],
+    "-": [
+     "<b>tag text</b>",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-daw": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "0c5d005e6cfaf8d4",
+   "lines": [
+    "foo baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar ",
+     "v"
+    ],
+    "-": [
+     "bar ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-daw-last": {
+   "cursor": [
+    1,
+    7
+   ],
+   "in": "2bf925e8818af428",
+   "lines": [
+    "foo bar",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " baz",
+     "v"
+    ],
+    "-": [
+     " baz",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-di-brace": {
+   "cursor": [
+    4,
+    6
+   ],
+   "in": "788ede21c81099fa",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "k: v",
+     "v"
+    ],
+    "-": [
+     "k: v",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-di-dquote": {
+   "cursor": [
+    3,
+    6
+   ],
+   "in": "7247e9a782704a8f",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "he said 'hi' there",
+     "v"
+    ],
+    "-": [
+     "he said 'hi' there",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-di-paren": {
+   "cursor": [
+    2,
+    13
+   ],
+   "in": "a23057527e8416e2",
+   "lines": [
+    "def f(a, b):",
+    "    return () * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "a + b",
+     "v"
+    ],
+    "-": [
+     "a + b",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-di-squote": {
+   "cursor": [
+    3,
+    15
+   ],
+   "in": "5f19cc291adda0d0",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"he said '' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "hi",
+     "v"
+    ],
+    "-": [
+     "hi",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-diW": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ce8042b79c833554",
+   "lines": [
+    " qux-quux",
+    "a_b c,d e"
+   ],
+   "regs": {
+    "\"": [
+     "foo.bar(baz)",
+     "v"
+    ],
+    "-": [
+     "foo.bar(baz)",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-dib": {
+   "cursor": [
+    1,
+    7
+   ],
+   "in": "b12447c2cba885ad",
+   "lines": [
+    "def f():",
+    "    return (a + b) * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b>tag text</b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "a, b",
+     "v"
+    ],
+    "-": [
+     "a, b",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-dip": {
+   "cursor": [
+    4,
+    1
+   ],
+   "in": "a98adba299a65ddf",
+   "lines": [
+    "para one a",
+    "para one b",
+    "",
+    "",
+    "para three"
+   ],
+   "regs": {
+    "\"": [
+     "para two a\npara two b\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "para two a\npara two b\n",
+     "V"
+    ]
+   }
+  },
+  "to-dis": {
+   "cursor": [
+    1,
+    10
+   ],
+   "in": "f4a6888ac79a5a74",
+   "lines": [
+    "One two.  Five six.",
+    "f(a, g(b, c))"
+   ],
+   "regs": {
+    "\"": [
+     "Three four.",
+     "v"
+    ],
+    "-": [
+     "Three four.",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-dit": {
+   "cursor": [
+    5,
+    7
+   ],
+   "in": "e1bc6365345a1dd9",
+   "lines": [
+    "def f(a, b):",
+    "    return (a + b) * [c, d]",
+    "s = \"he said 'hi' there\"",
+    "x = {k: v}",
+    "<a><b></b></a>"
+   ],
+   "regs": {
+    "\"": [
+     "tag text",
+     "v"
+    ],
+    "-": [
+     "tag text",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-diw": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "1ed80fa07f7f715b",
+   "lines": [
+    "foo  baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar",
+     "v"
+    ],
+    "-": [
+     "bar",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-diw-space": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "1ca570595d7ac10c",
+   "lines": [
+    "foobar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " ",
+     "v"
+    ],
+    "-": [
+     " ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-yap-P": {
+   "cursor": [
+    8,
+    1
+   ],
+   "in": "da35cf1755fdc790",
+   "lines": [
+    "para one a",
+    "para one b",
+    "",
+    "para two a",
+    "para two b",
+    "",
+    "para three",
+    "para two a",
+    "para two b",
+    ""
+   ],
+   "regs": {
+    "\"": [
+     "para two a\npara two b\n\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "para two a\npara two b\n\n",
+     "V"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "to-yiw-P": {
+   "cursor": [
+    1,
+    7
+   ],
+   "in": "b7e37f6015ef9f5d",
+   "lines": [
+    "foo barbar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "bar",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u-U": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "8bbb4194e9e62d75",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "o",
+     "v"
+    ],
+    "-": [
+     "o",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u-cursor": {
+   "cursor": [
+    3,
+    1
+   ],
+   "in": "e38c40f2e55c9c60",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "  indented line\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "  indented line\n",
+     "V"
+    ]
+   }
+  },
+  "u-insert": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "11e84757fe9b618c",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u-multi": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "11a7975a10eb6c51",
+   "lines": [
+    "bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "baz",
+     "v"
+    ],
+    "-": [
+     "baz",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u-redo": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "1ebf613aa37d7ddb",
+   "lines": [
+    "baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar ",
+     "v"
+    ],
+    "-": [
+     "bar ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u-undo": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "efeed18f3a82445f",
+   "lines": [
+    "foo bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo ",
+     "v"
+    ],
+    "-": [
+     "foo ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-dw": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "ee919d847ca3d775",
+   "lines": [
+    "héllo wörld",
+    "字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "中文 ",
+     "v"
+    ],
+    "-": [
+     "中文 ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-emoji-x": {
+   "cursor": [
+    3,
+    7
+   ],
+   "in": "6c3f22856bde92cc",
+   "lines": [
+    "héllo wörld",
+    "中文 字符 测试",
+    "emoji  here"
+   ],
+   "regs": {
+    "\"": [
+     "😀",
+     "v"
+    ],
+    "-": [
+     "😀",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-f": {
+   "cursor": [
+    2,
+    4
+   ],
+   "in": "3eb253ac0684539f",
+   "lines": [
+    "héllo wörld",
+    "中文 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-insert": {
+   "cursor": [
+    2,
+    3
+   ],
+   "in": "f727f4c794f638e4",
+   "lines": [
+    "héllo wörld",
+    "中你好文 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-l": {
+   "cursor": [
+    2,
+    4
+   ],
+   "in": "a8cba6b2eddbdb59",
+   "lines": [
+    "héllo wörld",
+    "中文 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-r": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "b03e33a534319bbe",
+   "lines": [
+    "héllo wörld",
+    "字文 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-s": {
+   "cursor": [
+    2,
+    1
+   ],
+   "in": "79e66c98358fe081",
+   "lines": [
+    "héllo wörld",
+    "中X 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-tilde": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "6f984bbd2e78a9d9",
+   "lines": [
+    "HÉLLO wörld",
+    "中文 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-w": {
+   "cursor": [
+    2,
+    4
+   ],
+   "in": "ba0528bc02b2f9e5",
+   "lines": [
+    "héllo wörld",
+    "中文 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "u8-x": {
+   "cursor": [
+    1,
+    2
+   ],
+   "in": "87d5d0c2f6b7a137",
+   "lines": [
+    "hllo wörld",
+    "中文 字符 测试",
+    "emoji 😀 here"
+   ],
+   "regs": {
+    "\"": [
+     "é",
+     "v"
+    ],
+    "-": [
+     "é",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-J": {
+   "cursor": [
+    1,
+    26
+   ],
+   "in": "689e7eca1160e954",
+   "lines": [
+    "foo bar baz one two three indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-U": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "2e859cd3d09aceee",
+   "lines": [
+    "FOO bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-V-d": {
+   "cursor": [
+    1,
+    3
+   ],
+   "in": "943ae3f9bceaf484",
+   "lines": [
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo bar baz\none two three\n",
+     "V"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "foo bar baz\none two three\n",
+     "V"
+    ]
+   }
+  },
+  "v-block-A": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ac921b5198a3ada0",
+   "lines": [
+    "foo bar baz;",
+    "one two three;",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-block-I": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "53d5f3d5109d9089",
+   "lines": [
+    "# foo bar baz",
+    "# one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-block-c": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "8434a803b29a8aee",
+   "lines": [
+    "Zo bar baz",
+    "Ze two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "fo\non",
+     "\u00162"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "fo\non",
+     "\u00162"
+    ]
+   }
+  },
+  "v-block-d": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "9194cf06b1d0b4fa",
+   "lines": [
+    "o bar baz",
+    "e two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "fo\non",
+     "\u00162"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "fo\non",
+     "\u00162"
+    ]
+   }
+  },
+  "v-block-y-p": {
+   "cursor": [
+    1,
+    12
+   ],
+   "in": "63c1b327f83e781e",
+   "lines": [
+    "foo bar bazfo",
+    "one two thronee",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "fo\non",
+     "\u00162"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "fo\non",
+     "\u00162"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-c": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "9ad3b39802198fd8",
+   "lines": [
+    "foo X baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar",
+     "v"
+    ],
+    "-": [
+     "bar",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-d": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "4773249cda013bfe",
+   "lines": [
+    " bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "foo",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-d-lines": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "8fb2c86f5375c901",
+   "lines": [
+    "foo wo three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar baz\none t",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "bar baz\none t",
+     "v"
+    ]
+   }
+  },
+  "v-dot": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "cee350eb24865a4e",
+   "lines": [
+    "bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "o ",
+     "v"
+    ],
+    "-": [
+     "o ",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-gv": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "ce23ae24f47635d8",
+   "lines": [
+    "o bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "fo",
+     "v"
+    ],
+    "-": [
+     "fo",
+     "v"
+    ],
+    "0": [
+     "fo",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-iw": {
+   "cursor": [
+    1,
+    5
+   ],
+   "in": "0255a13053487c0d",
+   "lines": [
+    "foo  baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar",
+     "v"
+    ],
+    "-": [
+     "bar",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-o": {
+   "cursor": [
+    1,
+    4
+   ],
+   "in": "631c30ca619de824",
+   "lines": [
+    "foo baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     " bar",
+     "v"
+    ],
+    "-": [
+     " bar",
+     "v"
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-p-replace": {
+   "cursor": [
+    1,
+    7
+   ],
+   "in": "3ae4c8ad431f3f19",
+   "lines": [
+    "foo foo baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "bar",
+     "v"
+    ],
+    "-": [
+     "bar",
+     "v"
+    ],
+    "0": [
+     "foo",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-r": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "029d0ab5db6bc930",
+   "lines": [
+    "XXX bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-shift": {
+   "cursor": [
+    1,
+    2
+   ],
+   "in": "77dd33edffba3da8",
+   "lines": [
+    "\tfoo bar baz",
+    "\tone two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-tilde": {
+   "cursor": [
+    1,
+    1
+   ],
+   "in": "12a1478936ccdac5",
+   "lines": [
+    "FOO bar baz",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "",
+     ""
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "",
+     ""
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  },
+  "v-y-P": {
+   "cursor": [
+    1,
+    14
+   ],
+   "in": "2806a042244cb380",
+   "lines": [
+    "foo bar bazfoo",
+    "one two three",
+    "  indented line",
+    "",
+    "last.line here"
+   ],
+   "regs": {
+    "\"": [
+     "foo",
+     "v"
+    ],
+    "-": [
+     "",
+     ""
+    ],
+    "0": [
+     "foo",
+     "v"
+    ],
+    "1": [
+     "",
+     ""
+    ]
+   }
+  }
+ },
+ "how": "vim -Nu NONE -i NONE -n -es; keys via feedkeys(keys, 'xt'); release/vim_oracle.py",
+ "options": {
+  "autoindent": 0,
+  "backspace": "indent,eol,start",
+  "cpoptions": "aABceFsz",
+  "expandtab": 0,
+  "gdefault": 0,
+  "ignorecase": 0,
+  "iskeyword": "@,48-57,_,192-255",
+  "joinspaces": 1,
+  "magic": 1,
+  "matchpairs": "(:),{:},[:]",
+  "nrformats": "bin,octal,hex",
+  "report": 2,
+  "selection": "inclusive",
+  "shiftround": 0,
+  "shiftwidth": 8,
+  "smartcase": 0,
+  "softtabstop": 0,
+  "startofline": 1,
+  "tabstop": 8,
+  "textwidth": 0,
+  "tildeop": 0,
+  "undolevels": 1000,
+  "virtualedit": "",
+  "whichwrap": "b,s",
+  "wrapscan": 1
+ },
+ "vim": "9.2 patches 1-858"
+}

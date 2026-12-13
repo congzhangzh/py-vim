@@ -1,0 +1,54 @@
+[project]
+# The PyPI name waits on Boss Cong (`pyvim` exists; PyPI refuses a name that close). The import
+# is py_vim, the commands py-vim and pvim. The version is set by release.yml: <YYYYMMDD>.<N>.
+name = "py-vim"
+version = "0.1.0"
+description = "py-vim: a Vim you can uvx anywhere, the same on Linux, macOS and Windows, built for a day with AI agents"
+readme = "README.md"
+authors = [
+    { name = "Cong Zhang", email = "13283869+congzhangzh@users.noreply.github.com" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.14"
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Text Editors",
+]
+# Tiny on purpose: pure Python, or wheels for all five targets. Pygments joins with the colours.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/congzhangzh/py-vim"
+Source = "https://github.com/congzhangzh/py-vim"
+Releases = "https://github.com/congzhangzh/py-vim/releases"
+Issues = "https://github.com/congzhangzh/py-vim/issues"
+
+[project.scripts]
+py-vim = "py_vim:main"          # `uvx py-vim` runs it
+pvim = "py_vim:main"            # the same, short: `uvx --from py-vim pvim` (never `uvx pvim`:
+                                # pvim on PyPI is another project)
+py-vim-ctl = "py_vim.ctl:main"  # the IPC client: screen as text, state, send keys
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+testpaths = ["tests"]
+# UTF-8 everywhere: a text open, read_text or subprocess that leaves out encoding= fails the
+# test (with PYTHONWARNDEFAULTENCODING=1, which CI and tests/conftest.py set)
+filterwarnings = ["error::EncodingWarning"]

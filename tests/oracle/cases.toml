@@ -1,0 +1,324 @@
+# The Vim oracle's cases: keys on a start text. Real Vim's result for each is in expected.json,
+# written by `uv run python release/vim_oracle.py` (run it after any change here, commit both).
+#
+#   id      unique, <area>-<what>; never reuse an id for a different case
+#   text    a name from [texts] or a list of lines
+#   cursor  [line, col], 1-based, col in characters
+#   keys    Vim key notation, typed in Normal mode; end in Normal mode
+#   set     optional, a :set argument applied first ("sw=4 et")
+#
+# Left out: keys whose result depends on the screen (H M L, Ctrl-D/U/F/B, zz, gj gk).
+# Strings: '...' (literal, no escapes) for keys with \ or "; "..." where a \t is wanted.
+
+[texts]
+T1 = ["foo bar baz", "one two three", "  indented line", "", "last.line here"]
+T2 = ["def f(a, b):", "    return (a + b) * [c, d]", "s = \"he said 'hi' there\"", "x = {k: v}", "<a><b>tag text</b></a>"]
+T3 = ["foo.bar(baz) qux-quux", "a_b c,d e"]
+T4 = ["para one a", "para one b", "", "para two a", "para two b", "", "para three"]
+T5 = ["héllo wörld", "中文 字符 测试", "emoji 😀 here"]
+T6 = ["foo bar foo", "barfoo foo", "Foo end"]
+T7 = ["cherry", "apple", "banana", "apple pie"]
+T8 = ["x 41 y", "0x0f", "-5", "007"]
+T9 = ["One two. Three four. Five six.", "f(a, g(b, c))"]
+T10 = ["long line here", "ab", "long line again"]
+T11 = ["\tone", "\t\ttwo", "three"]
+
+[[group]]
+name = "motions"
+case = [
+  {id = "m-w", text = "T1", cursor = [1, 1], keys = "w"},
+  {id = "m-3w", text = "T1", cursor = [1, 1], keys = "3w"},
+  {id = "m-w-crossline", text = "T1", cursor = [1, 9], keys = "w"},
+  {id = "m-w-punct", text = "T3", cursor = [1, 1], keys = "www"},
+  {id = "m-W", text = "T3", cursor = [1, 1], keys = "W"},
+  {id = "m-b", text = "T1", cursor = [1, 9], keys = "b"},
+  {id = "m-b-punct", text = "T3", cursor = [1, 12], keys = "bb"},
+  {id = "m-B", text = "T3", cursor = [1, 16], keys = "B"},
+  {id = "m-e", text = "T1", cursor = [1, 1], keys = "e"},
+  {id = "m-ee", text = "T1", cursor = [1, 1], keys = "ee"},
+  {id = "m-E", text = "T3", cursor = [1, 1], keys = "E"},
+  {id = "m-ge", text = "T1", cursor = [1, 9], keys = "ge"},
+  {id = "m-0", text = "T1", cursor = [3, 6], keys = "0"},
+  {id = "m-caret", text = "T1", cursor = [3, 9], keys = "^"},
+  {id = "m-dollar", text = "T1", cursor = [1, 1], keys = "$"},
+  {id = "m-2dollar", text = "T1", cursor = [1, 1], keys = "2$"},
+  {id = "m-f", text = "T1", cursor = [1, 1], keys = "fa"},
+  {id = "m-F", text = "T1", cursor = [1, 11], keys = "Fb"},
+  {id = "m-t", text = "T1", cursor = [1, 1], keys = "tz"},
+  {id = "m-T", text = "T1", cursor = [1, 11], keys = "Tb"},
+  {id = "m-semicolon", text = "T1", cursor = [1, 1], keys = "fa;"},
+  {id = "m-comma", text = "T1", cursor = [1, 1], keys = "fa;,"},
+  {id = "m-t-semicolon", text = "T1", cursor = [1, 1], keys = "ta;"},
+  {id = "m-percent", text = "T2", cursor = [2, 12], keys = "%"},
+  {id = "m-percent-search", text = "T2", cursor = [2, 1], keys = "%"},
+  {id = "m-gg", text = "T1", cursor = [3, 5], keys = "gg"},
+  {id = "m-G", text = "T1", cursor = [1, 1], keys = "G"},
+  {id = "m-3G", text = "T1", cursor = [1, 1], keys = "3G"},
+  {id = "m-brace", text = "T4", cursor = [1, 1], keys = "}"},
+  {id = "m-brace-2", text = "T4", cursor = [1, 1], keys = "2}"},
+  {id = "m-brace-back", text = "T4", cursor = [7, 3], keys = "{"},
+  {id = "m-j-curswant", text = "T10", cursor = [1, 10], keys = "jj"},
+  {id = "m-l-stop", text = "T1", cursor = [1, 1], keys = "20l"},
+  {id = "m-h-stop", text = "T1", cursor = [1, 3], keys = "5h"},
+  {id = "m-plus", text = "T1", cursor = [2, 5], keys = "+"},
+  {id = "m-minus", text = "T1", cursor = [4, 1], keys = "-"},
+  {id = "m-underscore", text = "T1", cursor = [2, 5], keys = "2_"},
+  {id = "m-pipe", text = "T1", cursor = [1, 1], keys = "5|"},
+  {id = "m-tab-j", text = "T11", cursor = [3, 5], keys = "k"},
+]
+
+[[group]]
+name = "search"
+case = [
+  {id = "s-slash", text = "T1", cursor = [1, 1], keys = "/two<CR>"},
+  {id = "s-n", text = "T1", cursor = [1, 1], keys = "/o<CR>n"},
+  {id = "s-N", text = "T1", cursor = [2, 1], keys = "/o<CR>NN"},
+  {id = "s-wrap", text = "T1", cursor = [5, 1], keys = "/foo<CR>"},
+  {id = "s-question", text = "T6", cursor = [3, 1], keys = "?bar<CR>"},
+  {id = "s-star", text = "T6", cursor = [1, 1], keys = "*"},
+  {id = "s-star-n", text = "T6", cursor = [1, 1], keys = "*n"},
+  {id = "s-hash", text = "T6", cursor = [2, 8], keys = "#"},
+  {id = "s-d-slash", text = "T1", cursor = [1, 1], keys = "d/baz<CR>"},
+  {id = "s-offset-e", text = "T1", cursor = [1, 1], keys = "/two/e<CR>"},
+]
+
+[[group]]
+name = "operators"
+case = [
+  {id = "o-dw", text = "T1", cursor = [1, 1], keys = "dw"},
+  {id = "o-d3w", text = "T1", cursor = [1, 1], keys = "d3w"},
+  {id = "o-2d2w", text = "T1", cursor = [1, 1], keys = "2d2w"},
+  {id = "o-dw-lineend", text = "T1", cursor = [1, 9], keys = "dw"},
+  {id = "o-de", text = "T1", cursor = [1, 1], keys = "de"},
+  {id = "o-db", text = "T1", cursor = [1, 9], keys = "db"},
+  {id = "o-dd", text = "T1", cursor = [2, 3], keys = "dd"},
+  {id = "o-3dd", text = "T1", cursor = [1, 1], keys = "3dd"},
+  {id = "o-dd-last", text = "T1", cursor = [5, 4], keys = "dd"},
+  {id = "o-D", text = "T1", cursor = [1, 5], keys = "D"},
+  {id = "o-dj", text = "T1", cursor = [1, 1], keys = "dj"},
+  {id = "o-dk", text = "T1", cursor = [3, 1], keys = "dk"},
+  {id = "o-dG", text = "T1", cursor = [2, 1], keys = "dG"},
+  {id = "o-dgg", text = "T1", cursor = [3, 1], keys = "dgg"},
+  {id = "o-dfa", text = "T1", cursor = [1, 1], keys = "dfa"},
+  {id = "o-dtz", text = "T1", cursor = [1, 1], keys = "dtz"},
+  {id = "o-d-brace", text = "T4", cursor = [1, 1], keys = "d}"},
+  {id = "o-d-percent", text = "T2", cursor = [2, 12], keys = "d%"},
+  {id = "o-x", text = "T1", cursor = [1, 1], keys = "x"},
+  {id = "o-3x", text = "T1", cursor = [1, 1], keys = "3x"},
+  {id = "o-x-empty", text = "T1", cursor = [4, 1], keys = "x"},
+  {id = "o-X", text = "T1", cursor = [1, 5], keys = "X"},
+  {id = "o-cw", text = "T1", cursor = [1, 1], keys = "cwNEW<Esc>"},
+  {id = "o-cw-space", text = "T1", cursor = [1, 4], keys = "cwX<Esc>"},
+  {id = "o-c2w", text = "T1", cursor = [1, 1], keys = "c2wX<Esc>"},
+  {id = "o-cc", text = "T1", cursor = [3, 5], keys = "ccnew<Esc>"},
+  {id = "o-cc-ai", text = "T1", cursor = [3, 5], keys = "ccnew<Esc>", set = "ai"},
+  {id = "o-C", text = "T1", cursor = [1, 5], keys = "Cend<Esc>"},
+  {id = "o-s", text = "T1", cursor = [1, 1], keys = "sX<Esc>"},
+  {id = "o-S", text = "T1", cursor = [2, 4], keys = "Snew<Esc>"},
+  {id = "o-r", text = "T1", cursor = [1, 1], keys = "rX"},
+  {id = "o-3rX", text = "T1", cursor = [1, 1], keys = "3rX"},
+  {id = "o-r-cr", text = "T1", cursor = [1, 4], keys = "r<CR>"},
+  {id = "o-R", text = "T1", cursor = [1, 1], keys = "RABCDEFGHIJKLMN<Esc>"},
+  {id = "o-R-bs", text = "T1", cursor = [1, 1], keys = "RAB<BS><BS><Esc>"},
+  {id = "o-J", text = "T1", cursor = [1, 1], keys = "J"},
+  {id = "o-3J", text = "T1", cursor = [1, 1], keys = "3J"},
+  {id = "o-J-indent", text = "T1", cursor = [2, 1], keys = "J"},
+  {id = "o-J-empty", text = "T1", cursor = [3, 1], keys = "J"},
+  {id = "o-gJ", text = "T1", cursor = [2, 1], keys = "gJ"},
+  {id = "o-tilde", text = "T1", cursor = [1, 1], keys = "~~~"},
+  {id = "o-5tilde", text = "T1", cursor = [1, 1], keys = "5~"},
+  {id = "o-g-tilde-w", text = "T6", cursor = [3, 1], keys = "g~w"},
+  {id = "o-gUiw", text = "T1", cursor = [1, 6], keys = "gUiw"},
+  {id = "o-guu", text = "T6", cursor = [3, 1], keys = "guu"},
+  {id = "o-gUU", text = "T1", cursor = [2, 5], keys = "gUU"},
+  {id = "o-gUgU", text = "T1", cursor = [2, 5], keys = "gUgU"},
+  {id = "o-shift-right", text = "T1", cursor = [1, 1], keys = ">>"},
+  {id = "o-shift-left", text = "T11", cursor = [2, 1], keys = "<<"},
+  {id = "o-shift-3", text = "T1", cursor = [1, 1], keys = "3>>"},
+  {id = "o-shift-j", text = "T1", cursor = [1, 1], keys = ">j"},
+  {id = "o-shift-et", text = "T1", cursor = [1, 1], keys = "2>>", set = "sw=4 et"},
+  {id = "o-shift-left-et", text = "T1", cursor = [3, 1], keys = "<<", set = "sw=4 et"},
+  {id = "o-A", text = "T1", cursor = [1, 1], keys = "A!<Esc>"},
+  {id = "o-I", text = "T1", cursor = [3, 9], keys = "I# <Esc>"},
+  {id = "o-gI", text = "T1", cursor = [3, 9], keys = "gI# <Esc>"},
+  {id = "o-o", text = "T1", cursor = [1, 1], keys = "onew<Esc>"},
+  {id = "o-O", text = "T1", cursor = [2, 1], keys = "Onew<Esc>"},
+  {id = "o-o-ai", text = "T1", cursor = [3, 1], keys = "onew<Esc>", set = "ai"},
+  {id = "o-a", text = "T1", cursor = [1, 3], keys = "ax<Esc>"},
+  {id = "o-a-empty", text = "T1", cursor = [4, 1], keys = "ax<Esc>"},
+  {id = "o-3ia", text = "T1", cursor = [1, 1], keys = "3ia<Esc>"},
+  {id = "o-3o", text = "T1", cursor = [1, 1], keys = "3onew<Esc>"},
+  {id = "o-ctrl-a", text = "T8", cursor = [1, 1], keys = "<C-a>"},
+  {id = "o-5ctrl-a", text = "T8", cursor = [1, 1], keys = "5<C-a>"},
+  {id = "o-ctrl-a-hex", text = "T8", cursor = [2, 1], keys = "<C-a>"},
+  {id = "o-ctrl-a-neg", text = "T8", cursor = [3, 1], keys = "<C-a>"},
+  {id = "o-ctrl-x-octal", text = "T8", cursor = [4, 1], keys = "<C-x>"},
+]
+
+[[group]]
+name = "insert"
+case = [
+  {id = "i-ctrl-w", text = "T1", cursor = [1, 1], keys = "Afoo bar<C-w><Esc>"},
+  {id = "i-bs", text = "T1", cursor = [1, 1], keys = "Aabc<BS><Esc>"},
+  {id = "i-ctrl-o", text = "T1", cursor = [1, 1], keys = "iX<C-o>$Y<Esc>"},
+  {id = "i-cr", text = "T1", cursor = [1, 4], keys = "i<CR><Esc>"},
+  {id = "i-tab", text = "T1", cursor = [1, 1], keys = "i<Tab><Esc>"},
+  {id = "i-tab-et", text = "T1", cursor = [1, 1], keys = "i<Tab><Esc>", set = "et sts=4"},
+  {id = "i-ctrl-r", text = "T1", cursor = [1, 1], keys = "yiwA <C-r>\"<Esc>"},
+  {id = "i-ctrl-t", text = "T1", cursor = [1, 1], keys = "A<C-t><Esc>", set = "sw=4 et"},
+  {id = "i-arrows", text = "T1", cursor = [1, 1], keys = "iA<Right><Right>B<Esc>"},
+]
+
+[[group]]
+name = "textobjects"
+case = [
+  {id = "to-diw", text = "T1", cursor = [1, 6], keys = "diw"},
+  {id = "to-diw-space", text = "T1", cursor = [1, 4], keys = "diw"},
+  {id = "to-daw", text = "T1", cursor = [1, 6], keys = "daw"},
+  {id = "to-daw-last", text = "T1", cursor = [1, 10], keys = "daw"},
+  {id = "to-ciw", text = "T1", cursor = [1, 6], keys = "ciwX<Esc>"},
+  {id = "to-yiw-P", text = "T1", cursor = [1, 6], keys = "yiwP"},
+  {id = "to-diW", text = "T3", cursor = [1, 5], keys = "diW"},
+  {id = "to-daW", text = "T3", cursor = [1, 5], keys = "daW"},
+  {id = "to-dap", text = "T4", cursor = [1, 1], keys = "dap"},
+  {id = "to-dip", text = "T4", cursor = [4, 1], keys = "dip"},
+  {id = "to-yap-P", text = "T4", cursor = [4, 1], keys = "yapGp"},
+  {id = "to-di-paren", text = "T2", cursor = [2, 16], keys = "di("},
+  {id = "to-da-paren", text = "T2", cursor = [2, 16], keys = "da("},
+  {id = "to-dib", text = "T2", cursor = [1, 8], keys = "dib"},
+  {id = "to-ci-bracket", text = "T2", cursor = [2, 25], keys = "ci[X<Esc>"},
+  {id = "to-di-brace", text = "T2", cursor = [4, 6], keys = "di{"},
+  {id = "to-da-brace", text = "T2", cursor = [4, 6], keys = "da{"},
+  {id = "to-di-dquote", text = "T2", cursor = [3, 8], keys = 'di"'},
+  {id = "to-da-dquote", text = "T2", cursor = [3, 8], keys = 'da"'},
+  {id = "to-ci-dquote-before", text = "T2", cursor = [3, 1], keys = 'ci"X<Esc>'},
+  {id = "to-di-squote", text = "T2", cursor = [3, 15], keys = "di'"},
+  {id = "to-dit", text = "T2", cursor = [5, 8], keys = "dit"},
+  {id = "to-dat", text = "T2", cursor = [5, 8], keys = "dat"},
+  {id = "to-d2i-paren", text = "T9", cursor = [2, 9], keys = "d2i("},
+  {id = "to-das", text = "T9", cursor = [1, 11], keys = "das"},
+  {id = "to-dis", text = "T9", cursor = [1, 11], keys = "dis"},
+]
+
+[[group]]
+name = "visual"
+case = [
+  {id = "v-d", text = "T1", cursor = [1, 1], keys = "vlld"},
+  {id = "v-d-lines", text = "T1", cursor = [1, 5], keys = "vjd"},
+  {id = "v-y-P", text = "T1", cursor = [1, 1], keys = "vey$p"},
+  {id = "v-V-d", text = "T1", cursor = [1, 1], keys = "Vjd"},
+  {id = "v-o", text = "T1", cursor = [1, 5], keys = "vllohd"},
+  {id = "v-tilde", text = "T1", cursor = [1, 1], keys = "ve~"},
+  {id = "v-U", text = "T1", cursor = [1, 1], keys = "veU"},
+  {id = "v-shift", text = "T1", cursor = [1, 1], keys = "Vj>"},
+  {id = "v-gv", text = "T1", cursor = [1, 1], keys = "vly<Esc>wgvd"},
+  {id = "v-J", text = "T1", cursor = [1, 1], keys = "VjjJ"},
+  {id = "v-r", text = "T1", cursor = [1, 1], keys = "verX"},
+  {id = "v-c", text = "T1", cursor = [1, 5], keys = "vecX<Esc>"},
+  {id = "v-p-replace", text = "T1", cursor = [1, 1], keys = "yiwwvep"},
+  {id = "v-iw", text = "T1", cursor = [1, 6], keys = "viwd"},
+  {id = "v-block-d", text = "T1", cursor = [1, 1], keys = "<C-v>jld"},
+  {id = "v-block-I", text = "T1", cursor = [1, 1], keys = "<C-v>jI# <Esc>"},
+  {id = "v-block-A", text = "T1", cursor = [1, 1], keys = "<C-v>j$A;<Esc>"},
+  {id = "v-block-c", text = "T1", cursor = [1, 1], keys = "<C-v>jlcZ<Esc>"},
+  {id = "v-block-y-p", text = "T1", cursor = [1, 1], keys = "<C-v>jly$p"},
+  {id = "v-dot", text = "T1", cursor = [1, 1], keys = "vld."},
+]
+
+[[group]]
+name = "registers"
+case = [
+  {id = "r-named", text = "T1", cursor = [1, 1], keys = '"ayiwj"ap'},
+  {id = "r-append", text = "T1", cursor = [1, 1], keys = '"ayiww"Ayiwj"ap'},
+  {id = "r-append-linewise", text = "T1", cursor = [1, 1], keys = '"ayyj"Ayw"aP'},
+  {id = "r-numbered", text = "T1", cursor = [1, 1], keys = 'dddd"2p'},
+  {id = "r-numbered-shift", text = "T1", cursor = [1, 1], keys = 'dddddd"1p"3p'},
+  {id = "r-small-delete", text = "T1", cursor = [1, 1], keys = 'dwjdd"-P'},
+  {id = "r-black-hole", text = "T1", cursor = [1, 1], keys = 'yiwj"_ddP'},
+  {id = "r-zero", text = "T1", cursor = [1, 1], keys = 'yiwjdd"0P'},
+  {id = "r-count-p", text = "T1", cursor = [1, 1], keys = "yy3p"},
+  {id = "r-yw-count-P", text = "T1", cursor = [1, 1], keys = "yw2P"},
+  {id = "r-xp", text = "T1", cursor = [1, 1], keys = "xp"},
+  {id = "r-ddp", text = "T1", cursor = [1, 1], keys = "ddp"},
+  {id = "r-gp", text = "T1", cursor = [1, 1], keys = "yyjgp"},
+  {id = "r-upper-a", text = "T1", cursor = [1, 1], keys = '"Ayiw"ap'},
+]
+
+[[group]]
+name = "repeat-undo"
+case = [
+  {id = "u-undo", text = "T1", cursor = [1, 1], keys = "dwu"},
+  {id = "u-redo", text = "T1", cursor = [1, 1], keys = "dwdwu<C-r>"},
+  {id = "u-multi", text = "T1", cursor = [1, 1], keys = "dwdwdwuu"},
+  {id = "u-insert", text = "T1", cursor = [1, 1], keys = "ihello<Esc>u"},
+  {id = "u-U", text = "T1", cursor = [1, 1], keys = "xxxU"},
+  {id = "u-cursor", text = "T1", cursor = [1, 1], keys = "jjddggu"},
+  {id = "d-insert", text = "T1", cursor = [1, 1], keys = "Ahi<Esc>j."},
+  {id = "d-count", text = "T1", cursor = [1, 1], keys = "x3."},
+  {id = "d-dw-count", text = "T1", cursor = [1, 1], keys = "dw2."},
+  {id = "d-after-undo", text = "T1", cursor = [1, 1], keys = "dwu."},
+  {id = "d-cw", text = "T1", cursor = [1, 1], keys = "cwX<Esc>w."},
+  {id = "d-ciw-j", text = "T1", cursor = [1, 1], keys = "ciwX<Esc>j."},
+  {id = "d-o", text = "T1", cursor = [1, 1], keys = "onew<Esc>j."},
+  {id = "d-shift", text = "T1", cursor = [1, 1], keys = ">>j."},
+  {id = "d-p", text = "T1", cursor = [1, 1], keys = "yyp."},
+  {id = "q-basic", text = "T1", cursor = [1, 1], keys = "qaA!<Esc>jq@a"},
+  {id = "q-count", text = "T1", cursor = [1, 1], keys = "qaxjq2@a"},
+  {id = "q-at-at", text = "T1", cursor = [1, 1], keys = "qaxjq@a@@"},
+  {id = "q-stops", text = "T1", cursor = [1, 1], keys = "qaA.<Esc>jq9@a"},
+  {id = "q-search", text = "T6", cursor = [1, 1], keys = "qa/foo<CR>rFq@a"},
+  {id = "mk-quote", text = "T1", cursor = [1, 1], keys = "majjd'a"},
+  {id = "mk-backtick", text = "T1", cursor = [1, 4], keys = "majjlld`a"},
+  {id = "mk-y-quote", text = "T1", cursor = [1, 1], keys = "majy'aGp"},
+]
+
+[[group]]
+name = "ex"
+case = [
+  {id = "ex-s", text = "T1", cursor = [1, 1], keys = ":s/o/0/<CR>"},
+  {id = "ex-s-g", text = "T1", cursor = [1, 1], keys = ":s/o/0/g<CR>"},
+  {id = "ex-s-all", text = "T1", cursor = [1, 1], keys = ":%s/a/A/g<CR>"},
+  {id = "ex-s-amp", text = "T1", cursor = [1, 1], keys = ":s/foo/[&]/<CR>"},
+  {id = "ex-s-groups", text = "T1", cursor = [1, 1], keys = ':s/\(foo\) \(bar\)/\2 \1/<CR>'},
+  {id = "ex-s-vmagic", text = "T1", cursor = [1, 1], keys = ':s/\v(\w+) (\w+)/\2 \1/<CR>'},
+  {id = "ex-s-word", text = "T6", cursor = [1, 1], keys = ':%s/\<foo\>/X/g<CR>'},
+  {id = "ex-s-range", text = "T1", cursor = [1, 1], keys = ":2,3s/^/# /<CR>"},
+  {id = "ex-s-dot-dollar", text = "T1", cursor = [2, 1], keys = ":.,$s/e/E/<CR>"},
+  {id = "ex-s-i", text = "T6", cursor = [3, 1], keys = ":s/FOO/x/i<CR>"},
+  {id = "ex-s-count", text = "T1", cursor = [1, 1], keys = ':s/\a\{3}/W/g<CR>'},
+  {id = "ex-s-newline", text = "T1", cursor = [1, 1], keys = ':s/ /\r/g<CR>'},
+  {id = "ex-s-repeat", text = "T1", cursor = [1, 1], keys = ":s/o/0/<CR>j&"},
+  {id = "ex-s-g-amp", text = "T6", cursor = [1, 1], keys = ":s/foo/X/<CR>g&"},
+  {id = "ex-s-u", text = "T1", cursor = [1, 1], keys = ':s/\w\+/\u&/g<CR>'},
+  {id = "ex-g-d", text = "T6", cursor = [1, 1], keys = ":g/foo/d<CR>"},
+  {id = "ex-v-d", text = "T6", cursor = [1, 1], keys = ":v/foo/d<CR>"},
+  {id = "ex-g-normal", text = "T1", cursor = [1, 1], keys = ":g/o/normal A;<CR>"},
+  {id = "ex-d", text = "T1", cursor = [1, 1], keys = ":2d<CR>"},
+  {id = "ex-d-range", text = "T1", cursor = [1, 1], keys = ":2,4d<CR>"},
+  {id = "ex-m", text = "T1", cursor = [1, 1], keys = ":1m$<CR>"},
+  {id = "ex-t", text = "T1", cursor = [3, 1], keys = ":1t.<CR>"},
+  {id = "ex-sort", text = "T7", cursor = [1, 1], keys = ":sort<CR>"},
+  {id = "ex-sort-u", text = "T7", cursor = [1, 1], keys = ":%s/ pie//<CR>:sort u<CR>"},
+  {id = "ex-normal", text = "T1", cursor = [1, 1], keys = ":%normal Ax<CR>"},
+  {id = "ex-j", text = "T1", cursor = [1, 1], keys = ":1,3j<CR>"},
+  {id = "ex-shift", text = "T1", cursor = [1, 1], keys = ":2,3><CR>"},
+  {id = "ex-y-put", text = "T1", cursor = [1, 1], keys = ":2y<CR>:$put<CR>"},
+  {id = "ex-mark-range", text = "T1", cursor = [2, 1], keys = "majmb:'a,'bs/$/!/<CR>"},
+  {id = "ex-visual-range", text = "T1", cursor = [1, 1], keys = "Vj:s/^/> /<CR>"},
+  {id = "ex-pattern-range", text = "T1", cursor = [1, 1], keys = ":/two/,/last/d<CR>"},
+]
+
+[[group]]
+name = "unicode"
+case = [
+  {id = "u8-x", text = "T5", cursor = [1, 2], keys = "x"},
+  {id = "u8-w", text = "T5", cursor = [2, 1], keys = "w"},
+  {id = "u8-dw", text = "T5", cursor = [2, 1], keys = "dw"},
+  {id = "u8-l", text = "T5", cursor = [2, 1], keys = "3l"},
+  {id = "u8-tilde", text = "T5", cursor = [1, 1], keys = "ve~"},
+  {id = "u8-emoji-x", text = "T5", cursor = [3, 7], keys = "x"},
+  {id = "u8-f", text = "T5", cursor = [2, 1], keys = "f字"},
+  {id = "u8-insert", text = "T5", cursor = [2, 1], keys = "a你好<Esc>"},
+  {id = "u8-r", text = "T5", cursor = [2, 1], keys = "r字"},
+  {id = "u8-s", text = "T5", cursor = [2, 1], keys = ":s/文/X/<CR>"},
+]
