@@ -1,39 +1,85 @@
 # py-vim
 
-A Vim you can `uvx` anywhere, as simple as nano and blue as the DOS Editor, mouse first, the same on
+A Vim you can `uvx` anywhere: as simple as nano, blue as the DOS Editor, mouse first, the same on
 Linux, macOS and Windows (x64 and ARM), built for a day with AI agents.
 
-## Run it
+![Opening shop.py at line 12, column 5, as an agent prints it; renaming a function with ciw and :%s, then undo and redo; the help overview of the keys; a split with notes in Chinese, Japanese and French beside the code; Simple mode, where Ctrl+S saves and Ctrl+Q quits](https://raw.githubusercontent.com/congzhangzh/py-vim/main/docs/demo.v1.gif)
 
-Needs [uv](https://docs.astral.sh/uv/). Not on PyPI yet: straight from GitHub, a release tag or `main`.
+(Recorded in a container with made-up files: see [The demo](#the-demo).)
+
+## Install, with uv only
+
+py-vim needs nothing but [uv](https://docs.astral.sh/uv/): uv fetches Python 3.14 for it if your
+machine has none. Not on PyPI yet, so it comes straight from GitHub, at a release tag.
+
+**1. Get uv** (once):
 
 ```sh
-uvx --from git+https://github.com/congzhangzh/py-vim@20261213.1 py-vim FILE        # try it
-uv tool install git+https://github.com/congzhangzh/py-vim@20261213.1               # py-vim and pvim
-py-vim src/app.py:120:5                                                            # open at line 120, column 5
+curl -LsSf https://astral.sh/uv/install.sh | sh                                   # Linux, macOS
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"  # Windows
 ```
 
-(`git+ssh://git@github.com/congzhangzh/py-vim@<tag>` works too.) Each release on GitHub also has
-ready-to-use archives with their own Python: unpack and run `bin/py-vim` (`py-vim.exe` on Windows).
+**2. Try it** without installing anything:
 
-## What it does today
+```sh
+uvx --from git+https://github.com/congzhangzh/py-vim@20261213.5 py-vim notes.md
+```
 
-- Vim editing: motions, operators, counts, text objects, Visual (char, line, block), registers, undo
-  and redo, `.`, macros, marks, search (literal for now). `:w :q :q! :wq :x :wa :qa`.
-- Simple mode (`--simple`, or Options → Simple): no modes; Ctrl+S save, Ctrl+Q quit, Ctrl+F find,
+**3. Install it**, for the commands `py-vim` and its short name `pvim` (plus `py-vim-ctl` for agents):
+
+```sh
+uv tool install git+https://github.com/congzhangzh/py-vim@20261213.5
+pvim src/app.py:120:5          # open at line 120, column 5, as compilers and agents print it
+```
+
+**Update** to a newer tag with `uv tool install --force git+https://github.com/congzhangzh/py-vim@<tag>`
+(the tags are on the [releases page](https://github.com/congzhangzh/py-vim/releases); `py-vim --version`
+shows yours); **remove** it with `uv tool uninstall py-vim`.
+
+Tips:
+- `uvx` keeps what it fetched in uv's cache: the second run starts at once. `uvx --refresh …`
+  fetches again (for a branch such as `@main`; a tag never changes).
+- `git+ssh://git@github.com/congzhangzh/py-vim@<tag>` works too, if you use ssh keys with GitHub.
+- `uv tool list` shows what you installed; `uv tool dir --bin` is the folder that must be on your
+  `PATH` (`uv tool update-shell` adds it).
+- Each release also has archives with their own Python inside: unpack and run `bin/py-vim`
+  (`py-vim.exe` on Windows), no uv needed.
+
+## What it does
+
+- **Vim editing:** motions, operators, counts, text objects, Visual (char, line, block), registers,
+  undo and redo, `.`, macros, marks, the jump list (Ctrl-O / Ctrl-I), search with Vim's patterns,
+  mappings (`:map` family, `<leader>`).
+- **The `:` line:** ranges, `:s` with Vim's flags, `:g` / `:v`, `:d :y :m :t :j :normal :sort`,
+  `:set`, windows (`:sp :vs :close :only`), tabs, buffers (`:e :ls :b :bd`), `:r` and `:!` filters,
+  `:undo :marks :reg :messages`, Tab completion.
+- **Simple mode** (`--simple`, or Options → Simple): no modes; Ctrl+S save, Ctrl+Q quit, Ctrl+F find,
   Ctrl+G go to line, Ctrl+Z / Ctrl+Y undo / redo, Ctrl+C / X / V, Shift+arrows select.
-- The blue screen: menu bar (click, F10, Alt+letter), a clickable bottom bar with the keys and the
-  status, a scroll bar, the mouse everywhere, F1 for the keys of the mode. English, 中文, 日本語, Français.
-- Files in their own encoding (UTF-8, GBK, UTF-16/32, Latin-1) and line endings, saved byte for byte,
-  atomically; a save that would lose characters is refused.
-- `--ipc` + `py-vim-ctl`: agents read the screen and the state and send keys.
+- **The blue screen:** a menu bar (click, F10, Alt+letter), a clickable bottom bar with the keys and
+  the status, syntax colours, splits and tabs you click and drag, the mouse everywhere, F1 for the keys,
+  F12 for what a frame costs. English, 中文, 日本語, Français.
+- **Files as they are:** their own encoding (UTF-8, GBK, UTF-16/32, Latin-1) and line endings, saved
+  byte for byte and atomically; a save that would lose characters is refused. Unsaved work is kept in a
+  swap file and offered back after a crash.
+- **With agents:** when an agent changes a file you have open, py-vim follows it (with your unsaved
+  changes, it asks first); the change gutter shows what changed since git's HEAD; `--ipc` +
+  `py-vim-ctl` let an agent read the screen and the state and send keys.
 
-Next: the `:` commands (`:s`, `:g`, ranges...), following files that agents change, the change gutter,
-colours. Linux is tested on real machines (x64 and arm64); Windows and macOS come next.
+Tested on real machines (Linux x64 and arm64, Windows x64) before each release, and on all five
+targets by CI. What differs from Vim on purpose is in [docs/differences.md](docs/differences.md).
 
 ## How "behaves like Vim" is measured
 
-`release/vim_oracle.py` types each test's keys into real Vim and records the result;
-`tests/test_oracle.py` holds py-vim to it (462 of 500 cases pass today; the rest wait on `:` commands).
+`release/vim_oracle.py` types each test's keys into real Vim and records what Vim did;
+`tests/test_oracle.py` holds py-vim to it. All 759 cases match Vim today.
+
+## The demo
+
+The GIF above is recorded with [vhs](https://github.com/charmbracelet/vhs) from
+[`docs/demo.tape`](docs/demo.tape): `docs/record-demo.sh docs/demo.tape` builds py-vim from the
+checkout, starts a container (podman, no network) as user `demo` on host `demo-box` with made-up
+files ([`docs/demo/files/`](docs/demo/files/)), and records a shell that runs only inside it, so
+anyone can record it again and get the same film. A new take gets a new version (`demo.v2.gif`)
+beside the old one.
 
 MIT licence.

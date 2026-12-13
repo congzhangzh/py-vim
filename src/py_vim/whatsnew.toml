@@ -1,6 +1,20 @@
 # What's new, shown once per new version (docs/interfaces.v3.md §8). The RM writes it for each release:
 # one table per version, newest first; en required, zh/ja/fr optional. Plain words, from the user's side.
 
+["20261213.5"]
+en = [
+  "Follows the disk: a file an agent changes reloads at once; with your unsaved changes, a banner asks first.",
+  "Unsaved work goes to a swap file and is offered back after a crash.",
+  "Mappings (:map, <leader>), the jump list (Ctrl-O / Ctrl-I), :undo :marks :reg :messages, Tab completion.",
+  "The README shows a demo and how to install with uv only.",
+]
+zh = [
+  "跟随磁盘：智能体修改的文件立即重新载入；如果你有未保存的修改，会先用横幅询问。",
+  "未保存的内容写入交换文件，崩溃后可以恢复。",
+  "键映射（:map、<leader>）、跳转列表（Ctrl-O / Ctrl-I）、:undo :marks :reg :messages、Tab 补全。",
+  "README 里有演示动画，以及只用 uv 的安装方法。",
+]
+
 ["20261213.4"]
 en = [
   "Line numbers (:set nu, :set rnu, the View menu) no longer crash the editor; relative numbers show 0 on the cursor line, as Vim.",
