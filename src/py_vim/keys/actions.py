@@ -39,7 +39,7 @@ ACTIONS: tuple[Action, ...] = (
 )
 # not in the menus, called by the UI with arguments
 OTHER_ACTIONS = ("edit.paste_text", "mouse.click", "mouse.drag", "mouse.select_word",
-                 "mouse.select_line")
+                 "mouse.select_line", "tab.select")
 NAMES = frozenset(a.name for a in ACTIONS) | frozenset(OTHER_ACTIONS)
 
 
@@ -295,6 +295,11 @@ def _toggle(ed, **kw):
     ed.set_simple(not (ed.mode == "simple"))
 
 
+@action("tab.select")
+def _tab_select(ed, **kw):
+    ed.select_tab(int(kw.get("index", 0)))
+
+
 @action("help.overview")
 def _help(ed, **kw):
     ed.requests.append("help.overview")
@@ -308,6 +313,8 @@ def _about(ed, **kw):
 # -- the mouse ---------------------------------------------------------------------------------
 
 def _pos(ed, kw) -> Pos:
+    if kw.get("win") is not None:
+        ed.focus(kw["win"])          # interfaces v3 §8: a click makes its window current
     p = kw.get("pos")
     if p is None:
         p = Pos(kw.get("line", 0), kw.get("col", 0))

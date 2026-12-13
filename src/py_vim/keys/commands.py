@@ -457,6 +457,21 @@ def _ctrl_z(ed, count, reg):
     ed.requests.append("app.suspend")
 
 
+@cmd("\x17")
+def _ctrl_w_cmd(ed, count, reg):
+    yield from ed._ctrl_w(count)
+
+
+@cmd("gt", "<C-PageDown>")
+def _gt(ed, count, reg):
+    ed._tab_next(count, back=False)
+
+
+@cmd("gT", "<C-PageUp>")
+def _gT(ed, count, reg):
+    ed._tab_next(count, back=True)
+
+
 @cmd("<F1>")
 def _f1(ed, count, reg):
     ed._dot_ok = False
@@ -998,7 +1013,7 @@ class CommandsMixin:
         self.mode = "normal"
 
     def _visual_key(self, k: str, count: int, reg):
-        if k in ("g", "z", "[", "]", "\x17"):
+        if k in ("g", "z", "[", "]"):
             k2 = yield from self._getkey()
             k = k + k2
         vm = self.visual_mode
@@ -1071,7 +1086,7 @@ class CommandsMixin:
         op = {"d": "d", "x": "d", "<Del>": "d", "y": "y", "c": "c", "s": "c", "<": "<", ">": ">",
               "=": "=", "~": "g~", "u": "gu", "U": "gU", "g~": "g~", "gu": "gu", "gU": "gU",
               "g?": "g?", "gq": "gq", "gw": "gw", "!": "!", "J": "J", "gJ": "gJ"}.get(k)
-        if k in ("X", "D", "Y", "C", "S", "R") or (k in ("x", "d") and False):
+        if k in ("X", "D", "Y", "C", "S", "R"):
             if vm == CTRL_V and k in ("D", "X", "C"):
                 region.want_end = True
                 region.vcols = (region.vcols[0], 1 << 30)
@@ -1225,16 +1240,8 @@ class CommandsMixin:
             if not keep:
                 self.registers.delete(None, text, typ, True)
             self.buf.delete_lines(first, last)
-            if first >= len(self.lines) or (first == 0 and self.lines == [""] and False):
-                pass
             if saved.type == "V":
                 at = first
-                if len(self.lines) == 1 and self.lines[0] == "" and last - first + 1 >= 1 and \
-                        first == 0 and text.count("\n") >= 1 and False:
-                    pass
-                if first > len(self.lines) - 1 or (first == len(self.lines) - 1 and
-                                                   last >= len(self.lines)):
-                    pass
                 lines = saved.lines() * count
                 if first >= len(self.lines):
                     self.buf.insert_lines(len(self.lines), lines)

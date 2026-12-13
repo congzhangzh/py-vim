@@ -50,10 +50,8 @@ class SimpleMixin:
         self._update_want()
 
     # -- the key loop (called by NormalMixin._command in Simple mode) ---------------------------
-    def _simple_command(self):
-        self._cmd_keys = []
+    def _simple_command(self, k: str):
         self._dot_ok = False
-        k = yield from self._getkey()
         if k != "\x11":
             self._quit_armed = False
         if len(k) == 1 and (k >= " " or k == "\t") and k != "\x7f":
@@ -195,7 +193,6 @@ class SimpleMixin:
             ln = self.cursor.line
             text = self.lines[ln] + "\n"
             self.registers.set("+", text, "V")
-            self.registers.set('"', text, "V") if False else None
             if cut:
                 with self.undo_block():
                     self.buf.delete_lines(ln, ln)
