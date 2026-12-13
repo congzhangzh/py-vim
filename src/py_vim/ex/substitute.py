@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from py_vim.core.buffer import Pos
 from py_vim.ex import pattern as P
 from py_vim.ex.errors import ExError
 
@@ -273,6 +274,7 @@ def _do_sub(editor, pat: str, raw: str, flags: str, line1: int, line2: int) -> N
                 ln += 1
                 continue
             new = "".join(pieces) + text[last:]
+            editor.cursor = Pos(ln, 0)     # Vim is on the line it changes (undo comes back there)
             buf.set_line(ln, new)
             added = new.count("\n")
             end += added
@@ -285,7 +287,6 @@ def _do_sub(editor, pat: str, raw: str, flags: str, line1: int, line2: int) -> N
     if not count_only:
         _beginline(editor, last_line)
         if st.cursor_at is not None:
-            from py_vim.core.buffer import Pos
             at = st.cursor_at
             line = editor.lines[at.line]
             editor.cursor = Pos(at.line, min(at.col, max(len(line) - 1, 0)))
@@ -301,7 +302,6 @@ def _sub_multiline(editor, rx, items, do_all, count_only, line1, line2):
     (measured from Vim): the range counts the lines as they were, a line a match ran into is
     searched on from where the match ended, and the buffer's final newline can be matched too
     (replaced, the buffer still ends with an implicit newline)."""
-    from py_vim.core.buffer import Pos
     buf = editor.buf
     lines = buf.lines
     joined = "\n".join(lines) + "\n"
@@ -354,6 +354,7 @@ def _sub_multiline(editor, rx, items, do_all, count_only, line1, line2):
     # where the last replacement is, after the change
     s_last, e_last, t_last = reps[-1]
     shift = sum(len(t) - (e - s) for s, e, t in reps[:-1])
+    editor.cursor = Pos(line1, 0)
     buf.replace(Pos(line1, 0), end_pos, new)
     at = _off_pos(buf.lines, s_last + shift)
     at_end = _off_pos(buf.lines, s_last + shift + len(t_last))
@@ -364,7 +365,6 @@ def _sub_multiline(editor, rx, items, do_all, count_only, line1, line2):
 
 
 def _off_pos(lines, off: int):
-    from py_vim.core.buffer import Pos
     n = 0
     for i, ln in enumerate(lines):
         if off <= n + len(ln):
@@ -376,7 +376,6 @@ def _off_pos(lines, off: int):
 def _beginline(editor, ln: int) -> None:
     """The cursor to line ln, on its first non-blank (Vim's beginline after :s :d ...);
     inside :g only at its end."""
-    from py_vim.core.buffer import Pos
     from py_vim.core.motions import first_nonblank_pos
     ln = min(max(ln, 0), len(editor.lines) - 1)
     st = state(editor)
@@ -392,7 +391,6 @@ def _beginline(editor, ln: int) -> None:
 def global_(editor, cmd, run_line) -> None:
     """``:g/pat/cmd`` and ``:v`` (``:g!``): mark the lines, then run cmd on each that is still
     there (a deleted line is unmarked). ``run_line(editor, line)`` runs one ``:`` line."""
-    from py_vim.core.buffer import Pos
     st = state(editor)
     if st.global_busy:
         raise ExError(147, "Cannot do :global recursive")

@@ -850,3 +850,18 @@ case = [
   {id = "jmp-029", text = "T1", cursor = [1, 1], keys = 'qa3G1Gq<C-o>'},
   {id = "jmp-030", text = "T1", cursor = [1, 1], keys = '3G<C-o>:nmap <lt>Tab> x<CR><Tab>'},
 ]
+
+[[group]]
+name = "ex3"
+case = [
+  {id = "ex3-undo", text = "T1", cursor = [1, 1], keys = 'xx:undo<CR>'},
+  {id = "ex3-undo-redo", text = "T1", cursor = [1, 5], keys = 'dwx:undo<CR>:undo<CR>:redo<CR>'},
+  {id = "ex3-undo-ex-delete", text = "T1", cursor = [1, 1], keys = ':2d<CR>:undo<CR>'},
+  {id = "ex3-undo-s", text = "T1", cursor = [1, 1], keys = ':%s/o/0/g<CR>:undo<CR>'},
+  {id = "ex3-redo-s", text = "T1", cursor = [3, 1], keys = ':%s/o/0/g<CR>u:redo<CR>'},
+  {id = "ex3-undo-bar", text = "T1", cursor = [1, 1], keys = 'x:2d|undo<CR>'},
+  {id = "ex3-comment", text = "T1", cursor = [1, 1], keys = ':" 2d<CR>'},
+  {id = "ex3-comment-after-bar", text = "T1", cursor = [1, 1], keys = ':2d | " 3d<CR>'},
+  {id = "ex3-normal-bang-nomap", text = "T1", cursor = [1, 1], keys = ':nmap x dd<CR>:normal! x<CR>'},
+  {id = "ex3-goto-jump", text = "T1", cursor = [1, 1], keys = ':3<CR><C-o>'},
+]

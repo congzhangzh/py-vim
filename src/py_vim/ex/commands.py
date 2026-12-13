@@ -9,6 +9,7 @@ import re
 
 from py_vim.core.buffer import Pos
 from py_vim.ex import files as F
+from py_vim.ex import info as I
 from py_vim.ex import parse as X
 from py_vim.ex import pattern as P
 from py_vim.ex.errors import ExError
@@ -49,6 +50,7 @@ def _goto(editor, cmd):
     if not cmd.addr_count:
         return
     ln = max(cmd.line2, 0)
+    editor.set_mark("'", editor.cursor)    # a jump: :3 then Ctrl-O comes back (Vim)
     if editor.options.startofline:
         _beginline(editor, ln)
     else:
@@ -61,6 +63,7 @@ def _goto(editor, cmd):
 def _delete(editor, cmd):
     a, b = cmd.line1, cmd.line2
     editor.registers.delete(cmd.reg, _lines_text(editor, a, b), "V", big=True)
+    editor.cursor = Pos(a, 0)          # Vim is on the first line it deletes (undo comes back there)
     editor.buf.delete_lines(a, b)
     _beginline(editor, min(a, len(editor.lines) - 1))
     n = b - a + 1
@@ -168,8 +171,17 @@ def _normal(editor, cmd):
             if ln >= len(editor.lines):
                 break
             editor.cursor = Pos(ln, 0)
-            editor.normal(toks)
+            _run_normal(editor, toks, cmd.bang)
     else:
+        _run_normal(editor, toks, cmd.bang)
+
+
+def _run_normal(editor, toks, bang: bool) -> None:
+    """``:normal!`` does not use mappings (measured: ``:nmap x dd`` then ``:normal! x``
+    deletes one character)."""
+    try:
+        editor.normal(toks, remap=not bang)
+    except TypeError:                  # an engine without mappings: nothing to skip
         editor.normal(toks)
 
 
@@ -307,7 +319,65 @@ def _help(editor, cmd):
 
 @handler("undo", "redo")
 def _undo(editor, cmd):
-    raise ExError(492, f"Not an editor command: {cmd.text} (use u and Ctrl-R for now)")
+    if cmd.arg.strip():                # ":undo N": to change N, not here
+        raise ExError(319, "Sorry, the command is not available in this version")
+    # Vim closes the change being made first: ":2d|undo" takes back the :2d
+    editor.undotree().split(editor.cursor)
+    fn = getattr(editor, cmd.name, None)
+    if callable(fn):
+        fn(1)
+    else:                              # an engine before its public undo()/redo()
+        editor.normal(["u" if cmd.name == "undo" else "\x12"])
+
+
+@handler("marks")
+def _marks(editor, cmd):
+    I.marks(editor, cmd)
+
+
+@handler("registers", "display")
+def _registers(editor, cmd):
+    I.registers(editor, cmd)
+
+
+@handler("messages")
+def _messages(editor, cmd):
+    I.messages(editor, cmd)
+
+
+@handler("syntax")
+def _syntax(editor, cmd):
+    I.syntax(editor, cmd)
+
+
+@handler("colorscheme")
+def _colorscheme(editor, cmd):
+    I.colorscheme(editor, cmd)
+
+
+@handler("comment")
+def _comment(editor, cmd):
+    pass
+
+
+def _map_or_var(editor, cmd):
+    """The map family and :let / :unlet: the engine runs the whole command (its parsing,
+    <leader>, the listing) through ``editor.run_var_or_map``."""
+    run = getattr(editor, "run_var_or_map", None)
+    if run is None:
+        raise ExError(492, f"Not an editor command: {cmd.text.strip().lstrip(':')}")
+    try:
+        run(cmd.name, cmd.bang, cmd.arg.lstrip(" \t"))   # a trailing space is the map's
+    except ExError:
+        raise
+    except Exception as e:             # noqa: BLE001 - the engine's MapError: "E31: No such mapping"
+        code = str(getattr(e, "code", "") or "")
+        text = str(e)
+        if not code and text[:1] == "E" and ":" in text:
+            code = text.split(":", 1)[0]
+        if not code[1:].isdigit():
+            raise
+        raise ExError(int(code[1:]), text.split(": ", 1)[-1]) from None
 
 
 # -- write and quit ----------------------------------------------------------------------------
@@ -317,7 +387,17 @@ def _write(editor, cmd, buf=None) -> bool:
     partial = cmd.addr_count and not (cmd.line1 == 0 and cmd.line2 == len(editor.lines) - 1)
     if arg.startswith("!") or arg.startswith(">>") or partial:
         return F.write_part(editor, cmd, arg)
-    return editor.save(buf, F._expand(editor, arg) if arg else None)
+    return _save(editor, buf, F._expand(editor, arg) if arg else None, cmd.bang)
+
+
+def _save(editor, buf, path=None, force=False) -> bool:
+    """``editor.save``; with ``!`` it may write a read-only file (``force``, engine batch 5)."""
+    import inspect
+    try:
+        takes = "force" in inspect.signature(editor.save).parameters
+    except (TypeError, ValueError):
+        takes = False
+    return editor.save(buf, path, force=force) if takes else editor.save(buf, path)
 
 
 def _more_windows(editor) -> bool:
@@ -363,12 +443,12 @@ def _quit_all(editor, cmd):
 @handler("wall")
 def _wa(editor, cmd):
     for b in list(editor.modified_buffers()):
-        editor.save(b)
+        _save(editor, b, None, cmd.bang)
 
 
 @handler("wqall", "xall")
 def _wqa(editor, cmd):
-    if all(editor.save(b) for b in list(editor.modified_buffers())):
+    if all(_save(editor, b, None, cmd.bang) for b in list(editor.modified_buffers())):
         editor.requests.append("app.quit")
 
 
@@ -437,3 +517,7 @@ def run_one(editor, line: str) -> str | None:
         raise ExError(492, f"Not an editor command: {line.strip()}")
     after = fn(editor, cmd)
     return after if cmd.name in ("substitute", "&", "&&", "~") else cmd.rest
+
+
+for _spec in X.MAP_NAMES:
+    HANDLERS[_spec.replace("[", "").replace("]", "")] = _map_or_var

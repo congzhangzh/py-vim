@@ -2,15 +2,25 @@
 the Vim-pattern translator (``py_vim.ex.pattern``) and the vimrc subset (interfaces §4).
 
     execute(editor, line)            # one ":" line; raises ExError(code, text)
+    complete(editor, line, cursor)   # Tab: each candidate is the new text before the cursor
+    vimrc.load(editor, path)         # the vimrc subset; returns the lines it skipped
     pattern.compile(pat, ...)        # Vim pattern -> re.Pattern, or PatternError
 """
 from __future__ import annotations
 
 from py_vim.ex import pattern
+from py_vim.ex.complete import complete
 from py_vim.ex.errors import ExError
 from py_vim.ex.pattern import PatternError
 
-__all__ = ["ExError", "PatternError", "execute", "pattern"]
+__all__ = ["ExError", "PatternError", "complete", "execute", "pattern", "vimrc"]
+
+
+def __getattr__(name: str):
+    if name == "vimrc":                # py_vim.ex.vimrc without importing it first
+        import importlib
+        return importlib.import_module("py_vim.ex.vimrc")
+    raise AttributeError(name)
 
 
 def execute(editor, line: str) -> None:

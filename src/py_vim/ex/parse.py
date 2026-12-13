@@ -18,7 +18,9 @@ from py_vim.ex import pattern as P
 from py_vim.ex.errors import ExError
 
 # full name -> (shortest form, flags). Flags: R range, B bang, C count, X register,
-# W whole rest (| is the argument's), A default range is the whole file, Z range 0 allowed.
+# W whole rest (| is the argument's), A default range is the whole file, Z range 0 allowed,
+# M the map family and :let (| ends it unless \ or Ctrl-V is before it; both are kept, the
+# engine reads them; '"' is text, not a comment).
 COMMANDS: dict[str, tuple[str, str]] = {}
 
 
@@ -52,8 +54,26 @@ for _spec, _flags in [
     ("b[uffer]", "BR"), ("bn[ext]", "BR"), ("bp[revious]", "BR"), ("bN[ext]", "BR"),
     ("bd[elete]", "BR"), ("bw[ipeout]", "BR"), ("ls", "B"), ("buffers", "B"), ("files", "B"),
     ("r[ead]", "RBZ"), ("!", "RW"),
+    ("marks", ""), ("reg[isters]", ""), ("di[splay]", ""), ("mes[sages]", ""),
+    ("sy[ntax]", ""), ("colo[rscheme]", ""),
 ]:
     _cmd(_spec, _flags)
+
+# The map family and :let / :unlet run in the engine (py_vim.keys.mappings, whole commands);
+# the names are Vim's, the same as the engine's MAP_COMMANDS / VAR_COMMANDS.
+MAP_NAMES = (
+    "map", "nm[ap]", "vm[ap]", "xm[ap]", "smap", "om[ap]", "im[ap]", "lm[ap]", "cm[ap]",
+    "no[remap]", "nn[oremap]", "vn[oremap]", "xn[oremap]", "snor[emap]", "ono[remap]",
+    "ino[remap]", "ln[oremap]", "cno[remap]",
+    "unm[ap]", "nun[map]", "vu[nmap]", "xu[nmap]", "sunm[ap]", "ou[nmap]", "iu[nmap]",
+    "lu[nmap]", "cu[nmap]",
+    "mapc[lear]", "nmapc[lear]", "vmapc[lear]", "xmapc[lear]", "smapc[lear]", "omapc[lear]",
+    "imapc[lear]", "lmapc[lear]", "cmapc[lear]",
+    "let", "unl[et]",
+)
+for _spec in MAP_NAMES:
+    _full_name = _spec.replace("[", "").replace("]", "")
+    _cmd(_spec, "MB" if _full_name in ("map", "noremap", "unmap", "mapclear", "unlet") else "M")
 
 _SYMBOLS = ("&&", "&", "~", "<", ">", "=", "#", "!")
 
@@ -231,8 +251,11 @@ def parse(line: str, ctx: Ctx) -> Cmd:
             addrs.append(a)
         break
     addrs = addrs[-2:]
-    # -- the name
+    # -- the name ('"' there starts a comment: the line does nothing)
     i = _skip_white(s, i)
+    if i < len(s) and s[i] == '"':
+        cmd = Cmd(name="comment", text=line)
+        return cmd
     j = i
     if j < len(s) and s[j].isalpha():
         while j < len(s) and s[j].isalpha() and s[j].isascii():
@@ -269,6 +292,8 @@ def parse(line: str, ctx: Ctx) -> Cmd:
         arg, rest = rest_s, None
         if cmd.name == "":
             arg, rest = _split_bar(rest_s)
+    elif "M" in flags:
+        arg, rest = _split_bar_raw(rest_s)
     else:
         arg, rest = _split_bar(rest_s)
     cmd.arg, cmd.rest = arg, rest
@@ -309,6 +334,20 @@ def parse(line: str, ctx: Ctx) -> Cmd:
     cmd.arg = a if ("X" in flags or "C" in flags) and cmd.name not in (
         "substitute", "&", "&&", "~") else cmd.arg
     return cmd
+
+
+def _split_bar_raw(s: str) -> tuple[str, str | None]:
+    """Split at the first '|' with no backslash or Ctrl-V before it; the text is kept as is."""
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if c in "\\\x16" and i + 1 < len(s):
+            i += 2
+            continue
+        if c == "|":
+            return s[:i], s[i + 1:]
+        i += 1
+    return s, None
 
 
 def _split_bar(s: str) -> tuple[str, str | None]:
