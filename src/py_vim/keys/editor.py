@@ -123,6 +123,12 @@ class Editor(NormalMixin, CommandsMixin, InsertMixin, ActionsMixin, SimpleMixin,
         self._cmd_keys: list[str] = []
 
     # -- buffers, windows -------------------------------------------------------------------
+    def add_buffer(self, buf: Buffer) -> Buffer:
+        """Add a buffer to the list (its undo tree, marks and window following come with it);
+        for ex's :e :new :badd. Adding one twice is harmless. Returns ``buf``."""
+        self._add_buffer(buf)
+        return buf
+
     def _add_buffer(self, buf: Buffer) -> None:
         if buf in self.buffers:
             return
