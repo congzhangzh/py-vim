@@ -28,4 +28,18 @@ class Result:
 
 
 def run_keys(lines: list[str], cursor: tuple[int, int], keys: str, options: str = "") -> Result:
-    raise NotImplementedError("the editing engine is not built yet (comp-core + comp-keys)")
+    from py_vim.core.buffer import Buffer, Pos
+    from py_vim.core.chars import last_col
+    from py_vim.keys.editor import Editor
+    from py_vim.keys.notation import parse
+
+    ed = Editor(Buffer(list(lines) or [""]))
+    ed.registers.use_clipboard = False
+    if options:
+        ed.options.set(options)
+    ln = min(max(cursor[0] - 1, 0), len(ed.lines) - 1)
+    ed.cursor = Pos(ln, min(max(cursor[1] - 1, 0), last_col(ed.lines[ln])))
+    ed._update_want()
+    ed.feed(parse(keys))
+    c = ed.cursor
+    return Result(list(ed.lines), (c.line + 1, c.col + 1), ed.registers.oracle())
