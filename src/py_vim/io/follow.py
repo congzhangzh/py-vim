@@ -189,40 +189,52 @@ class Follower:
 
     # -- the editor, read through its FROZEN surface -----------------------------------------
     def _buffers(self) -> list:
-        bufs = list(getattr(self.editor, "buffers", None) or [])
-        for w in self._all_windows():
-            if all(w.buffer is not b for b in bufs):
-                bufs.append(w.buffer)
-        return bufs
+        return buffers(self.editor)
 
     def _all_windows(self) -> list:
-        out = []
-        for t in getattr(self.editor, "tabs", None) or []:
-            out.extend(getattr(t, "windows", None) or [])
-        win = getattr(self.editor, "win", None)
-        if win is not None and all(win is not w for w in out):
-            out.append(win)
-        return out
+        return all_windows(self.editor)
 
     def _windows(self, buf) -> list:
-        return [w for w in self._all_windows() if w.buffer is buf]
+        return [w for w in all_windows(self.editor) if w.buffer is buf]
 
     def _current_buffer(self):
-        win = getattr(self.editor, "win", None)
-        return getattr(win, "buffer", None)
+        return getattr(getattr(self.editor, "win", None), "buffer", None)
 
     def _msg(self, text: str, kind: str = "info") -> None:
-        msg = getattr(self.editor, "msg", None)
-        if msg is not None:
-            msg(text, kind)
-            return
-        ms = getattr(self.editor, "messages", None)
-        if ms is not None:
-            try:
-                from py_vim.ipc.headless import Message
-                ms.append(Message(text, kind))
-            except ImportError:                  # pragma: no cover
-                ms.append((text, kind))
+        say(self.editor, text, kind)
+
+
+# -- shared with io.swap: the editor's buffers and windows, and its messages --------------------
+def all_windows(editor) -> list:
+    out = []
+    for t in getattr(editor, "tabs", None) or []:
+        out.extend(getattr(t, "windows", None) or [])
+    win = getattr(editor, "win", None)
+    if win is not None and all(win is not w for w in out):
+        out.append(win)
+    return out
+
+
+def buffers(editor) -> list:
+    bufs = list(getattr(editor, "buffers", None) or [])
+    for w in all_windows(editor):
+        if all(w.buffer is not b for b in bufs):
+            bufs.append(w.buffer)
+    return bufs
+
+
+def say(editor, text: str, kind: str = "info") -> None:
+    msg = getattr(editor, "msg", None)
+    if msg is not None:
+        msg(text, kind)
+        return
+    ms = getattr(editor, "messages", None)
+    if ms is not None:
+        try:
+            from py_vim.ipc.headless import Message
+            ms.append(Message(text, kind))
+        except ImportError:                      # pragma: no cover
+            ms.append((text, kind))
 
 
 def _line_col(p) -> tuple[int, int]:

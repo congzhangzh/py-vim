@@ -3,7 +3,8 @@
 Owner: comp-io. From py-htop's src/py_htop/ctl.py @ 133933a, keys in Vim's notation.
 
     py-vim-ctl screen                   the screen as text
-    py-vim-ctl state [--text] | timings | hello      JSON (--text: the buffer's lines too)
+    py-vim-ctl state [--text] [--changes] | timings | hello
+                                        JSON (--text: the buffer's lines, --changes: the gutter's)
     py-vim-ctl keys 'ciwnew<Esc>' ':w<CR>'           Vim key notation; the arguments are joined
     py-vim-ctl type 'a <b> c'           literal text, each character a key (no notation)
     py-vim-ctl act file.save            a named action (the menus' list)
@@ -41,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--address", help="a socket path or pipe name")
     ap.add_argument("--timeout", type=float, default=15.0)
     ap.add_argument("--text", action="store_true", help="state: the buffer's lines too")
+    ap.add_argument("--changes", action="store_true", help="state: the gutter's changes too")
     ap.add_argument("cmd", choices=["screen", "state", "timings", "hello", "keys", "type", "act",
                                     "resize", "list"])
     ap.add_argument("args", nargs="*")
@@ -70,7 +72,11 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         req = {"cmd": "resize", "cols": cols, "rows": rows}
     elif a.cmd == "state":
-        req = {"cmd": "state", "text": True} if a.text else {"cmd": "state"}
+        req = {"cmd": "state"}
+        if a.text:
+            req["text"] = True
+        if a.changes:
+            req["changes"] = True
     else:
         req = {"cmd": a.cmd}
     if a.address:

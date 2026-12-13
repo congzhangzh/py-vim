@@ -179,7 +179,16 @@ def load(path: str):
     except FileNotFoundError:
         return _make_buffer([""], path=path)
     d = decode(data)
+    _opened[os.path.realpath(path)] = list(d.lines)    # the gutter's "as opened" (strings shared)
     return _make_buffer(d.lines, path=path, encoding=d.encoding, bom=d.bom, eol=d.eol)
+
+
+_opened: dict[str, list[str]] = {}
+
+
+def opened(path: str) -> list[str] | None:
+    """The lines load() read from path last (None if it never loaded it)."""
+    return _opened.get(os.path.realpath(path))
 
 
 # -- saving -------------------------------------------------------------------------------------

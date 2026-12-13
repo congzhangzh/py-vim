@@ -5,8 +5,8 @@ the buffer, kind add|change|delete; a delete sits on the line above the removed 
 Against what:
   - git HEAD, when the file is tracked there (`git show HEAD:./<name>`, read as bytes and
     decoded as io reads files, so CRLF in the work tree and LF in git compare equal);
-  - else the buffer as it was when the gutter first saw it (that is, as opened: the UI asks at
-    the first frame), so an agent's changes since you opened it show; a file not on disk yet
+  - else the file as io.files.load read it (as opened), so an agent's changes since you opened
+    it show; a buffer load() never read, as the gutter first saw it; a file not on disk yet
     compares with one empty line.
 Cheap enough for every frame: the result is cached per buffer and changedtick; git runs only
 when HEAD may have moved (the stat signature of the repository's HEAD, logs/HEAD and index),
@@ -102,14 +102,16 @@ def _as_opened(buffer) -> list[str]:
     got = _opened.get(id(buffer))
     if got is not None and _alive(got[0], buffer):
         return got[1]
-    if buffer.modified and buffer.path:
-        try:
-            with open(buffer.path, "rb") as f:
-                lines = files.decode(f.read()).lines
-        except OSError:
-            lines = [""]
-    else:
-        lines = list(buffer.lines)
+    lines = files.opened(buffer.path) if buffer.path else None
+    if lines is None:
+        if buffer.modified and buffer.path:
+            try:
+                with open(buffer.path, "rb") as f:
+                    lines = files.decode(f.read()).lines
+            except OSError:
+                lines = [""]
+        else:
+            lines = list(buffer.lines)
     _opened[id(buffer)] = (_ref(buffer), lines)
     return lines
 

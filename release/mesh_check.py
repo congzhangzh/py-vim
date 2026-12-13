@@ -27,6 +27,11 @@ Checks (each on a fresh file in a temp folder, removed at the end):
   utf-16 bom    a UTF-16 LE file with a BOM is written back with it
   state         mode, cursor and the buffer's fields (encoding, eol, modified) read back
   q exits       `:q` ends it with 0, its channel gone
+  follow        an agent rewrites the open file: the clean buffer reloads, unmodified
+  gutter        the state's changes mark the changed and the added line
+  banner take   a modified buffer gets the banner; follow.take loads the disk's version
+  swap recover  unsaved work is in a swap file; after a hard kill, a new py-vim on the
+                file finds it, swap.recover + :w puts it in the file, no swap left
 Output: JSON lines of one shape, {"host", "ok", "os", "version", "commit", "seconds",
 "checks": {name: {"ok", "detail"}}}: host "local" here; with --ssh one line per machine (a
 machine that fails before its checks has one check named after the stage: python, copy,
@@ -107,11 +112,11 @@ def screen():
 class Server:
     """One headless py-vim on one file; its channel's pid in SERVER_PID while it runs."""
 
-    def __init__(self, arg):
+    def __init__(self, arg, env=None):
         global SERVER_PID
         self.p = subprocess.Popen([*CTL, "headless", "80x24", arg, "--seconds", "300"],
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                  encoding="utf-8", errors="replace", env=ENV)
+                                  encoding="utf-8", errors="replace", env=env or ENV)
         box = {}
         t = threading.Thread(target=lambda: box.update(line=self.p.stdout.readline()),
                              daemon=True)
@@ -140,6 +145,38 @@ class Server:
         if self.p.poll() is None:
             self.p.kill()
             self.p.wait()
+
+    def crash(self):
+        """End the editor at once, as a crash would: its own pid (on Windows a venv's
+        launcher is not the editor), no clean exit, no swap removed."""
+        import signal
+        try:
+            os.kill(SERVER_PID, signal.SIGTERM if WIN else signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            self.p.wait(30)
+        except subprocess.TimeoutExpired:
+            self.p.kill()
+            self.p.wait()
+
+
+def agent_write(path, data):
+    """Write as an agent does: a new file renamed over the old one."""
+    tmp = path + ".agent"
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.replace(tmp, path)
+
+
+def wait_state(pred, seconds=10, **flags):
+    args = ["state"] + [f"--{k}" for k, v in flags.items() if v]
+    end = time.monotonic() + seconds
+    st = ctl_json(*args)
+    while not pred(st) and time.monotonic() < end:
+        time.sleep(0.2)
+        st = ctl_json(*args)
+    return st
 
 
 def shows(rows, text):
@@ -245,6 +282,62 @@ def local(argv):
             got = fh.read()
         check("utf-16 bom", got == b"\xff\xfe" + "ab\r\n".encode("utf-16-le")
               and st["buffer"]["bom"] is True, f"bytes {got!r}")
+
+        # -- follow the disk, the gutter, the banner ------------------------------------------
+        f = os.path.join(work, "follow.txt")
+        with open(f, "wb") as fh:
+            fh.write(b"a\nb\n")
+        s = Server(f)
+        try:
+            time.sleep(0.5)                          # the follower's first sight
+            agent_write(f, b"a\nB\nc\n")
+            st = wait_state(lambda x: x.get("text") == ["a", "B", "c"], text=True, changes=True)
+            check("follow", st.get("text") == ["a", "B", "c"]
+                  and st["buffer"]["modified"] is False, f"text {st.get('text')}")
+            check("gutter", st.get("changes") == [[1, 1, "change"], [2, 2, "add"]],
+                  f"changes {st.get('changes')}")
+            ctl_ok("keys", "ggAx<Esc>")
+            agent_write(f, b"theirs\n")
+            st = wait_state(lambda x: x.get("banner") is not None)
+            err = ctl_ok("act", "follow.take")
+            st2 = ctl_json("state", "--text")
+            check("banner take", st.get("banner") is not None and not err
+                  and st2.get("text") == ["theirs"] and st2["buffer"]["modified"] is False,
+                  f"banner {st.get('banner')}; {err}; text {st2.get('text')}")
+        finally:
+            s.quit()
+            s.stop()
+
+        # -- a crash never loses work: the swap file, recovered --------------------------------
+        f = os.path.join(work, "swap.txt")
+        with open(f, "wb") as fh:
+            fh.write(b"kept\n")
+        env = dict(ENV, PY_VIM_STATE_DIR=os.path.join(work, "state"))
+        s = Server(f, env)
+        swapdir = os.path.join(work, "state", "swap")
+        try:
+            ctl_ok("keys", "olost work<Esc>")
+            end = time.monotonic() + 15
+            while time.monotonic() < end and not (os.path.isdir(swapdir) and os.listdir(swapdir)):
+                time.sleep(0.25)
+            had = os.listdir(swapdir) if os.path.isdir(swapdir) else []
+            s.crash()
+        finally:
+            s.stop()
+        s = Server(f, env)
+        try:
+            st = wait_state(lambda x: x.get("swap_found") is not None, seconds=5)
+            err = ctl_ok("act", "swap.recover") or ctl_ok("keys", ":w<CR>")
+            time.sleep(0.3)
+            with open(f, "rb") as fh:
+                got = fh.read()
+        finally:
+            s.quit()
+            s.stop()
+        left = os.listdir(swapdir) if os.path.isdir(swapdir) else []
+        check("swap recover", bool(had) and st.get("swap_found") is not None and not err
+              and got == b"kept\nlost work\n" and not left,
+              f"swap {had}; found {st.get('swap_found')}; {err}; bytes {got!r}; left {left}")
     except Stop as e:
         checks.setdefault("stopped", {"ok": False, "detail": str(e)[:500]})
     except Exception as e:                           # report it, as a check, in the one line

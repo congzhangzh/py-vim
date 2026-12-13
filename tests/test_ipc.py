@@ -281,3 +281,30 @@ def test_ctl_bad_use(chan_dir, capsys):
     assert ctl.main(["keys"]) == 2
     assert ctl.main(["resize", "big"]) == 2
     assert ctl.main(["screen"]) == 2                    # nothing running in this folder
+
+
+def test_state_changes_banner_and_follow_act(chan_dir, tmp_path):
+    """io batch 2 through the channel: the gutter's changes, the banner, follow.take routed to
+    the editor's Follower (run_headless's loop polls it, as ui's does)."""
+    from py_vim.io.follow import Follower
+    app, p = make_app(tmp_path, b"a\nb\n")
+    fol = Follower(app.editor, interval=0)
+    fol.poll()
+    with ipc.serve(app) as server:
+        def client():
+            with ipc.Client(server.address) as c:
+                c.request({"cmd": "keys", "keys": "Ax<Esc>"})
+                tmp = str(p) + ".agent"
+                with open(tmp, "wb") as f:
+                    f.write(b"theirs\n")
+                os.replace(tmp, p)
+                fol.poll(force=True)          # a poll between the client's requests
+                st = c.request({"cmd": "state", "changes": True})
+                take = c.request({"cmd": "act", "name": "follow.take"})
+                again = c.request({"cmd": "act", "name": "follow.keep"})
+                return st, take, again, c.request({"cmd": "state", "text": True})
+        st, take, again, st2 = drive(app, server, client)
+    assert st["changes"] == [[0, 0, "change"]] and st["banner"]["gone"] is False
+    assert st["swap_found"] is None
+    assert take == {"ok": True} and "nothing to answer" in again["error"]
+    assert st2["text"] == ["theirs"] and st2["banner"] is None
