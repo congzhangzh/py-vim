@@ -49,7 +49,7 @@ def version() -> str:
         v = v or "dev"
     except ImportError:
         try:
-            v = importlib.metadata.version("py-vim")
+            v = importlib.metadata.version("py-editor-vim")
         except importlib.metadata.PackageNotFoundError:
             v = "dev"
     return f"{v} · {COMMIT[:7]}" if COMMIT else v

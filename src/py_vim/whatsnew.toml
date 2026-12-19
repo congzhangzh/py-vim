@@ -1,6 +1,14 @@
 # What's new, shown once per new version (docs/interfaces.v3.md §8). The RM writes it for each release:
 # one table per version, newest first; en required, zh/ja/fr optional. Plain words, from the user's side.
 
+["20261219.1"]
+en = [
+  "On PyPI as py-editor-vim: `uvx py-editor-vim FILE` tries it, `uv tool install py-editor-vim` installs it. The commands are still py-vim and pvim.",
+]
+zh = [
+  "已发布到 PyPI，名为 py-editor-vim：`uvx py-editor-vim 文件` 直接试用，`uv tool install py-editor-vim` 安装。命令仍是 py-vim 和 pvim。",
+]
+
 ["20261213.6"]
 en = [
   "Follows the disk: when an agent changes a file you have open, the new text shows at once and the gutter marks the changed lines.",

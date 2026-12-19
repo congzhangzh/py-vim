@@ -1,12 +1,13 @@
 name: release
 
 # A tag is a release, and nothing else is: pushing the tag <YYYYMMDD>.<N>, on a commit of
-# main, publishes that version on PyPI, as py-vim, and on GitHub. By hand, a dry run of any
+# main, publishes that version on PyPI, as py-editor-vim, and on GitHub. By hand, a dry run of any
 # commit with nothing published (version <day>.0):
 #   gh workflow run release.yml -R congzhangzh/py-vim [--ref <branch>] [-f ref=<sha>]
 #
 #   ci        ci.yml: the suite on each OS
-#   build     the sdist and the one pure-Python wheel, version <YYYYMMDD>.<N>
+#   build     the sdist and the one pure-Python wheel, version <YYYYMMDD>.<N>, the wheel
+#             installed and smoke-tested here first: PyPI never takes a version twice
 #   smoke×5   `uv tool install` of that one wheel, then release/smoke.py, on each target:
 #             Linux x86_64 and aarch64, macOS arm64, Windows x86_64 and ARM64
 #   bundle×5  release/bundle.py: that target's standalone Python 3.14 and py-vim in
@@ -15,7 +16,7 @@ name: release
 #             each bundle job then adds its own archive when it has passed (no waiting on macOS)
 #   pypi      the wheel and the sdist to PyPI (Trusted Publishing, environment pypi)
 #
-# PyPI's trusted publisher is registered with exactly: project py-vim, owner congzhangzh,
+# PyPI's trusted publisher is registered with exactly: project py-editor-vim, owner congzhangzh,
 # repo py-vim, workflow .github/workflows/release.yml, environment pypi. Never rename this
 # file or the environment, or PyPI refuses the upload.
 #
@@ -103,6 +104,13 @@ jobs:
           uv build
           ls -l dist
           unzip -l dist/*.whl | grep -q 'py_vim/_build.py'
+      - name: The wheel installs and runs, before anything is published
+        run: |
+          uv tool install --python 3.14 dist/*.whl
+          bin=$(uv tool dir --bin)
+          export PATH="$bin:$PATH"
+          uv run --no-project --python 3.14 python release/smoke.py
+          uv run --no-project --python 3.14 python release/smoke.py py-editor-vim
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -133,9 +141,12 @@ jobs:
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          uv tool install --python 3.14 --find-links dist "py-vim==$VERSION"
+          uv tool install --python 3.14 --find-links dist "py-editor-vim==$VERSION"
           echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
-      - run: uv run --no-project --python 3.14 python release/smoke.py
+      - name: Smoke-test it, also under the name uvx runs
+        run: |
+          uv run --no-project --python 3.14 python release/smoke.py
+          uv run --no-project --python 3.14 python release/smoke.py py-editor-vim
         env:
           PYTHONWARNDEFAULTENCODING: "1"
 
@@ -223,7 +234,9 @@ jobs:
             echo
             echo "$NEWS"
             echo
-            echo "**Install** (needs [uv](https://docs.astral.sh/uv/)): \`uv tool install git+ssh://git@github.com/$GITHUB_REPOSITORY@$TAG\`, which gives both commands, \`py-vim\` and the short \`pvim\`. To try it without installing: \`uvx --from git+ssh://git@github.com/$GITHUB_REPOSITORY@$TAG py-vim\`. Not on PyPI yet (\`pvim\` there is another project). The wheel below installs too: \`uv tool install ./py_vim-$VERSION-py3-none-any.whl\`."
+            echo "**Try it** (needs [uv](https://docs.astral.sh/uv/)): \`uvx py-editor-vim@$VERSION FILE\`. **Install it:** \`uv tool install py-editor-vim\`, which gives the commands \`py-vim\` and the short \`pvim\`. On PyPI it is [py-editor-vim](https://pypi.org/project/py-editor-vim/) (\`pyvim\` and \`pvim\` there are other projects). Straight from GitHub: \`uv tool install git+https://github.com/$GITHUB_REPOSITORY@$TAG\`."
+            echo
+            echo "Installed it from GitHub before 20261219.1? Run \`uv tool uninstall py-vim\` first: the package was called py-vim then."
             echo
             echo "**Ready to use, nothing to install:** each archive holds its own Python 3.14 and py-vim. Unpack it anywhere and run \`bin/py-vim\` or \`bin/pvim\` (\`py-vim.exe\` or \`pvim.exe\` on Windows)."
             echo
@@ -238,14 +251,14 @@ jobs:
             --title "py-vim $VERSION" --notes-file ../notes.md ./*
 
   pypi:
-    # OFF until the PyPI name is ours (Boss Cong, 2026-12-13: "I will call for name lately").
-    # To turn it on: drop this `if`.
-    if: false
+    # A tag only; a dry run by hand never uploads. It doesn't wait on macOS or Windows (quick mode):
+    # the wheel passed its smoke test on Linux in `build`.
+    if: github.event_name == 'push'
     needs: [build, publish]
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/py-vim/${{ needs.build.outputs.version }}/
+      url: https://pypi.org/project/py-editor-vim/${{ needs.build.outputs.version }}/
     permissions:
       id-token: write
     steps:

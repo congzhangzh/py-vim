@@ -1,7 +1,8 @@
 [project]
-# The PyPI name waits on Boss Cong (`pyvim` exists; PyPI refuses a name that close). The import
-# is py_vim, the commands py-vim and pvim. The version is set by release.yml: <YYYYMMDD>.<N>.
-name = "py-vim"
+# On PyPI it is py-editor-vim: `pyvim` and `pyeditor` exist there, and PyPI refuses a name that
+# differs only by dashes. The project, the import (py_vim) and the commands (py-vim, pvim) keep
+# their names. The version is set by release.yml: <YYYYMMDD>.<N>.
+name = "py-editor-vim"
 version = "0.1.0"
 description = "py-vim: a Vim you can uvx anywhere, the same on Linux, macOS and Windows, built for a day with AI agents"
 readme = "README.md"
@@ -31,9 +32,10 @@ Releases = "https://github.com/congzhangzh/py-vim/releases"
 Issues = "https://github.com/congzhangzh/py-vim/issues"
 
 [project.scripts]
-py-vim = "py_vim:main"          # `uvx py-vim` runs it
-pvim = "py_vim:main"            # the same, short: `uvx --from py-vim pvim` (never `uvx pvim`:
-                                # pvim on PyPI is another project)
+py-vim = "py_vim:main"
+pvim = "py_vim:main"            # the same, short (never `uvx pvim`: pvim on PyPI is another project)
+py-editor-vim = "py_vim:main"   # the same, so that `uvx py-editor-vim` works: uvx runs the command
+                                # named as the package
 py-vim-ctl = "py_vim.ctl:main"  # the IPC client: screen as text, state, send keys
 
 [build-system]

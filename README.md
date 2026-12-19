@@ -10,7 +10,9 @@ Linux, macOS and Windows (x64 and ARM), built for a day with AI agents.
 ## Install, with uv only
 
 py-vim needs nothing but [uv](https://docs.astral.sh/uv/): uv fetches Python 3.14 for it if your
-machine has none. Not on PyPI yet, so it comes straight from GitHub, at a release tag.
+machine has none. On PyPI its name is
+[**py-editor-vim**](https://pypi.org/project/py-editor-vim/) (`pyvim` and `pvim` there are other
+projects); the commands are `py-vim` and `pvim`.
 
 **1. Get uv** (once):
 
@@ -22,24 +24,28 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 **2. Try it** without installing anything:
 
 ```sh
-uvx --from git+https://github.com/congzhangzh/py-vim@20261213.6 py-vim notes.md
+uvx py-editor-vim notes.md
 ```
 
 **3. Install it**, for the commands `py-vim` and its short name `pvim` (plus `py-vim-ctl` for agents):
 
 ```sh
-uv tool install git+https://github.com/congzhangzh/py-vim@20261213.6
+uv tool install py-editor-vim
 pvim src/app.py:120:5          # open at line 120, column 5, as compilers and agents print it
 ```
 
-**Update** to a newer tag with `uv tool install --force git+https://github.com/congzhangzh/py-vim@<tag>`
-(the tags are on the [releases page](https://github.com/congzhangzh/py-vim/releases); `py-vim --version`
-shows yours); **remove** it with `uv tool uninstall py-vim`.
+**Update** with `uv tool upgrade py-editor-vim` (`py-vim --version` shows yours; every version is on the
+[releases page](https://github.com/congzhangzh/py-vim/releases)); **remove** it with
+`uv tool uninstall py-editor-vim`.
+
+Installed it from GitHub before 20261219.1? Run `uv tool uninstall py-vim` first: the package was
+called py-vim then, and uv won't replace another package's commands.
 
 Tips:
-- `uvx` keeps what it fetched in uv's cache: the second run starts at once. `uvx --refresh …`
-  fetches again (for a branch such as `@main`; a tag never changes).
-- `git+ssh://git@github.com/congzhangzh/py-vim@<tag>` works too, if you use ssh keys with GitHub.
+- `uvx` keeps what it fetched in uv's cache: the second run starts at once.
+  `uvx py-editor-vim@latest` looks for a newer version.
+- Straight from GitHub, at a release tag or a branch:
+  `uvx --from git+https://github.com/congzhangzh/py-vim@main py-vim notes.md`.
 - `uv tool list` shows what you installed; `uv tool dir --bin` is the folder that must be on your
   `PATH` (`uv tool update-shell` adds it).
 - Each release also has archives with their own Python inside: unpack and run `bin/py-vim`
@@ -68,7 +74,7 @@ Tips:
 
 
 Tested on real machines (Linux x64 and arm64, Windows x64) before each release, and on all five
-targets by CI. What differs from Vim on purpose is in [docs/differences.md](docs/differences.md).
+targets by CI. What differs from Vim on purpose is in [docs/differences.md](https://github.com/congzhangzh/py-vim/blob/main/docs/differences.md).
 
 ## How "behaves like Vim" is measured
 
@@ -78,9 +84,9 @@ targets by CI. What differs from Vim on purpose is in [docs/differences.md](docs
 ## The demo
 
 The GIF above is recorded with [vhs](https://github.com/charmbracelet/vhs) from
-[`docs/demo.tape`](docs/demo.tape): `docs/record-demo.sh docs/demo.tape` builds py-vim from the
+[`docs/demo.tape`](https://github.com/congzhangzh/py-vim/blob/main/docs/demo.tape): `docs/record-demo.sh docs/demo.tape` builds py-vim from the
 checkout, starts a container (podman, no network) as user `demo` on host `demo-box` with made-up
-files ([`docs/demo/files/`](docs/demo/files/)), and records a shell that runs only inside it, so
+files ([`docs/demo/files/`](https://github.com/congzhangzh/py-vim/tree/main/docs/demo/files)), and records a shell that runs only inside it, so
 anyone can record it again and get the same film. A new take gets a new version (`demo.v2.gif`)
 beside the old one.
 

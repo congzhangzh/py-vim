@@ -7,8 +7,9 @@ Usage: release/bundle.py --wheels DIR --version V [--out DIR]
 
   1. A standalone CPython 3.14 (python-build-standalone, the build uv itself installs:
      relocatable, so the folder works wherever it is unpacked).
-  2. py-vim==V from the wheel in --wheels (the release's own wheel), with its dependencies from PyPI,
-     byte-compiled so the first start doesn't write into the folder.
+  2. py-editor-vim==V (py-vim's name on PyPI) from the wheel in --wheels (the release's own
+     wheel), with its dependencies from PyPI, byte-compiled so the first start doesn't write
+     into the folder.
   3. A launcher that runs `python -m py_vim` from wherever the folder is. pip's own
      console scripts hold an absolute path, so they would break once the folder moves.
   4. Parts py-vim never uses are left out (Tk, IDLE, C headers, ensurepip); the interpreter
@@ -78,7 +79,7 @@ To run it from anywhere, put the folder's {bindir} on PATH{link}.
 
 The folder works wherever it is, so moving it is fine.
 
-Licences: py-vim (MIT) in python/{site}/py_vim-{version}.dist-info/;
+Licences: py-vim (MIT) in python/{site}/py_editor_vim-{version}.dist-info/;
 Python's own in python/{pylicense}. Source: https://github.com/congzhangzh/py-vim
 """
 
@@ -169,17 +170,17 @@ def main() -> None:
                 shutil.rmtree(p)
 
         run("uv", "pip", "install", "--python", py, "--find-links", a.wheels,
-            "--compile-bytecode", f"py-vim=={a.version}")
+            "--compile-bytecode", f"py-editor-vim=={a.version}")
         # pip's console scripts (python/bin/py-vim, python/Scripts/py-vim.exe) hold this temp
         # folder's absolute path: drop them, the launcher below is the way in
-        for script in [*(py_dir / "bin" / n for n in LAUNCHERS), py_dir / "Scripts"]:
+        for script in [*(py_dir / "bin" / n for n in (*LAUNCHERS, "py-editor-vim")), py_dir / "Scripts"]:
             if script.is_dir():
                 shutil.rmtree(script)
             elif script.exists():
                 script.unlink()
         # the wheel must be the release's own, never a same-numbered one from an index
         shown = run(py, "-c", "import py_vim, importlib.metadata as m;"
-                    "print(m.version('py-vim'))").strip()
+                    "print(m.version('py-editor-vim'))").strip()
         if shown != a.version:
             sys.exit(f"bundle: installed py-vim {shown}, wanted {a.version}")
 
